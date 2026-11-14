@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pencatatan Keuangan Pusat & Toko AWW</title>
-    <meta name="app-version" content="4.0.4-full-layout-fixed">
+    <meta name="app-version" content="4.1.0-store-expense-total">
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,7 +104,7 @@
         .highlight-box { background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 15px; border-radius: var(--radius-md); margin-bottom: 20px; }
         .form-group { margin-bottom: 16px; width: 100%; }
         label { display: block; margin-bottom: 8px; color: var(--text-main); font-weight: 600; font-size: 0.95rem; }
-        input[type="text"], input[type="datetime-local"], input[type="email"], input[type="password"], select { 
+        input[type="text"], input[type="datetime-local"], input[type="date"], input[type="email"], input[type="password"], select { 
             width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; 
             font-size: 1rem; background: #fff; color: #333; transition: 0.2s; outline: none; box-sizing: border-box;
         }
@@ -161,19 +161,20 @@
         .text-masuk { color: var(--success); font-weight: 700; }
         .text-keluar { color: var(--danger); font-weight: 700; }
         .vertical-details { font-size: 0.85rem; line-height: 1.5; color: #475569; } 
+        .daily-expense-total { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #cbd5e1; color: var(--danger); font-weight: 700; font-size: 0.85rem; }
 
         /* STORE DASHBOARD (SLIDE 2) */
         .grand-store-summary { 
             background: #fff; border: 1px solid var(--border); padding: 20px; 
             border-radius: var(--radius-md); margin-bottom: 24px; display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; box-shadow: var(--shadow-sm);
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; box-shadow: var(--shadow-sm);
         }
         .grand-store-summary > div { border-right: 1px solid var(--border); padding-right: 15px; }
         .grand-store-summary > div:last-child { border-right: none; padding-right: 0; }
         .grand-store-summary span { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 8px; }
-        .grand-store-summary div div { font-size: 1.5rem; font-weight: 800; color: var(--text-main); word-break: break-word; }
+        .grand-store-summary div div { font-size: 1.45rem; font-weight: 800; color: var(--text-main); word-break: break-word; }
 
-        .store-columns-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 24px; }
+        .store-columns-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-bottom: 24px; }
         .store-column-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--primary); padding: 20px; border-radius: var(--radius-md); cursor: pointer; transition: 0.2s; box-shadow: var(--shadow-sm); }
         .store-column-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary); }
         .store-column-card.active-filter { background: #eff6ff; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
@@ -225,7 +226,6 @@
             .vault-card .balance { font-size: 1.4rem; margin-bottom: 10px; }
             
             /* Rincian Nominal Langsung (Form) */
-            /* Memastikan form tidak melebar keluar batas layar */
             .denom-input-table { table-layout: fixed; width: 100%; }
             .denom-input-table th, .denom-input-table td { padding: 10px 8px; font-size: 0.85rem; }
             .denom-input-table input { font-size: 1rem; padding: 8px; }
@@ -256,7 +256,7 @@
             
             /* KHUSUS TABEL RIWAYAT DI HP: Munculkan Scroll Horizontal Hanya di Tabelnya */
             .table-responsive { overflow-x: auto; display: block; -webkit-overflow-scrolling: touch; }
-            th, td { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; } /* Paksa nowrap di HP agar tabel rapi saat digeser */
+            th, td { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
         }
     </style>
 </head>
@@ -340,7 +340,6 @@
                         <input type="datetime-local" id="transDateInput">
                     </div>
                     
-                    <!-- Form Group tanpa overflow x manual agar lebar penuh natural -->
                     <div class="form-group">
                         <label>Rincian Nominal Langsung (Rp)</label>
                         <table class="denom-input-table">
@@ -489,6 +488,7 @@
             <div class="grand-store-summary">
                 <div><span>TOTAL OMSET</span><div id="grandTotalStoreComputer">Rp 0</div></div>
                 <div><span>TOTAL PARKIR</span><div id="grandTotalStoreParking" style="color: var(--success);">Rp 0</div></div>
+                <div><span>TOTAL PENGELUARAN</span><div id="grandTotalStoreExpense" style="color: var(--danger);">Rp 0</div></div>
                 <div style="background: #fffbeb; border: 1px dashed #fcd34d;"><span style="color: #b45309;">FISIK (DI TOKO)</span><div id="grandTotalUncollectedCash" style="color: var(--danger);">Rp 0</div></div>
                 <div style="background: #f0fdf4; border: 1px dashed #86efac; border-right: none;"><span style="color: #166534;">PARKIR (DI TOKO)</span><div id="grandTotalUncollectedParking" style="color: var(--success);">Rp 0</div></div>
             </div>
@@ -625,7 +625,7 @@
         <div class="form-group"><label>Debit</label><input type="text" id="editDebitInput"></div>
         <div class="form-group"><label>QRIS</label><input type="text" id="editQrisInput"></div>
         <div class="form-group"><label>Fisik</label><input type="text" id="editPhysInput"></div>
-        <div class="form-group"><label>Pengeluaran</label><input type="text" id="editExpenseInput"></div>
+        <div class="form-group"><label>Pengeluaran (Format: Keperluan (Rp 10.000))</label><input type="text" id="editExpenseInput"></div>
         <div class="form-group"><label>Parkir</label><input type="text" id="editParkInput"></div>
         <div class="form-group" style="background: var(--warning-light); padding: 15px; border-radius: 8px;"><label style="color: #b45309;">⚠️ Alasan Koreksi (Wajib)</label><input type="text" id="editStoreReason" required></div>
         <div class="modal-buttons"><button class="btn btn-cancel" onclick="document.getElementById('editStoreModal').style.display='none'">Batal</button><button class="btn btn-primary" onclick="submitEditStoreRecord()" style="flex:1;">Simpan Edit</button></div>
@@ -701,6 +701,42 @@
     ];
     function getActiveDenominations(vaultId) { return vaultId === 'b2' ? exchangeDenominations : standardDenominations; }
 
+    // ==========================================
+    // HELPER PENTOTALAN PENGELUARAN TOKO HARIAN
+    // ==========================================
+    function calculateDailyStoreExpense(item) {
+        if (!item) return 0;
+        if (typeof item.expenseTotal === 'number' && !isNaN(item.expenseTotal) && item.expenseTotal > 0) {
+            return item.expenseTotal;
+        }
+        const raw = item.expenseDesc;
+        if (!raw || raw === '-') return 0;
+
+        let total = 0;
+        let foundParentheses = false;
+
+        // Mencari semua nominal di dalam kurung, misal: Infak (Rp 10.000), Plastik (Rp 25.000)
+        const parenRegex = /\(\s*(?:Rp\s*)?([\d.,]+)\s*\)/gi;
+        let match;
+        while ((match = parenRegex.exec(raw)) !== null) {
+            foundParentheses = true;
+            total += parseCleanNumber(match[1]);
+        }
+
+        // Fallback jika input manual tanpa tanda kurung, misal: "Bensin 20.000, Makan 15.000"
+        if (!foundParentheses) {
+            const parts = raw.includes('|') ? raw.split('|') : raw.split(',');
+            parts.forEach(part => {
+                const numMatch = part.trim().match(/(?:Rp\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*$/i);
+                if (numMatch) {
+                    total += parseCleanNumber(numMatch[1]);
+                }
+            });
+        }
+
+        return total;
+    }
+
     auth.onAuthStateChanged(user => {
         if (user) {
             document.getElementById('loginCard').style.display = 'none';
@@ -735,10 +771,20 @@
         db.ref('operational_expenses').on('value', snapshot => { operationalExpenses = snapshot.val() || []; renderMonthlyRecap(); });
 
         const now = new Date();
-        document.getElementById('recapMonthSelect').value = String(now.getMonth() + 1).padStart(2, '0');
-        document.getElementById('recapYearSelect').value = String(now.getFullYear());
+        const currentMonthStr = String(now.getMonth() + 1).padStart(2, '0');
+        const currentYearStr = String(now.getFullYear());
+
+        document.getElementById('recapMonthSelect').value = currentMonthStr;
+        document.getElementById('recapYearSelect').value = currentYearStr;
+
+        // Default filter bulanan pada ringkasan per toko agar langsung tampil bulanan
+        const filterMonthEl = document.getElementById('filterMonthSelect');
+        const filterYearEl = document.getElementById('filterYearSelect');
+        if (filterMonthEl) filterMonthEl.value = currentMonthStr;
+        if (filterYearEl) filterYearEl.value = currentYearStr;
+
         const rankingInput = document.getElementById('rankingDateInput');
-        if (rankingInput) rankingInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (rankingInput) rankingInput.value = `${currentYearStr}-${currentMonthStr}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
     function syncToCloud() { db.ref('vaults_data').set({ vaults: vaults.map(({id, name, pin}) => ({id, name, pin})), masterPin, transactions, deletionLogs }); }
@@ -751,7 +797,7 @@
         document.getElementById('slide2').className = num === 2 ? 'slide-section active' : 'slide-section';
         document.getElementById('navSlide1').className = num === 1 ? 'main-nav-btn active' : 'main-nav-btn';
         document.getElementById('navSlide2').className = num === 2 ? 'main-nav-btn active' : 'main-nav-btn';
-        if (num === 2) { renderMonthlyRecap(); renderStoreRanking(); renderStoreAuditLogs(); }
+        if (num === 2) { renderMonthlyRecap(); renderStoreRanking(); processAndRenderStoreData(); renderStoreAuditLogs(); }
     }
     function requestSlide2() {
         let exchangeVault = vaults.find(v => v.id === 'b2'); let exchangePin = exchangeVault ? exchangeVault.pin : '5678';
@@ -1005,8 +1051,8 @@
         const m = document.getElementById('filterMonthSelect').value, y = document.getElementById('filterYearSelect').value;
 
         let baseFilteredLogs = storeClosings.filter(item => { if (!item.date) return false; let parts = item.date.split('/'); if (parts.length < 3) return false; return (m === 'all' || parts[1] === m) && (y === 'all' || parts[2] === y); });
-        let grandComp = 0, grandPark = 0, uncolCash = 0, uncolPark = 0, storeStatsMap = {};
-        storeNames.forEach(store => { storeStatsMap[store] = { comp: 0, park: 0, debit: 0, qris: 0, phys: 0, uncollectedPhys: 0, count: 0, lastReportDate: null }; });
+        let grandComp = 0, grandPark = 0, grandExpense = 0, uncolCash = 0, uncolPark = 0, storeStatsMap = {};
+        storeNames.forEach(store => { storeStatsMap[store] = { comp: 0, park: 0, debit: 0, qris: 0, phys: 0, uncollectedPhys: 0, expense: 0, count: 0, lastReportDate: null }; });
 
         storeClosings.forEach(item => {
             if (storeNames.includes(item.storePoint) && item.date) {
@@ -1016,20 +1062,49 @@
 
         baseFilteredLogs.forEach(i => {
             if (storeNames.includes(i.storePoint)) {
-                let comp = i.computerOmset || ((i.debit || 0) + (i.qris || 0) + (i.physicalCash || 0)), park = i.parking || 0, phys = i.physicalCash || 0;
-                storeStatsMap[i.storePoint].comp += comp; storeStatsMap[i.storePoint].park += park; storeStatsMap[i.storePoint].debit += (i.debit || 0); storeStatsMap[i.storePoint].qris += (i.qris || 0); storeStatsMap[i.storePoint].phys += phys;
-                if (!i.isCollected) storeStatsMap[i.storePoint].uncollectedPhys += phys; storeStatsMap[i.storePoint].count++;
-                grandComp += comp; grandPark += park; if (!i.isCollected) { uncolCash += phys; uncolPark += park; }
+                let comp = i.computerOmset || ((i.debit || 0) + (i.qris || 0) + (i.physicalCash || 0));
+                let park = i.parking || 0;
+                let phys = i.physicalCash || 0;
+                let dailyExp = calculateDailyStoreExpense(i);
+
+                storeStatsMap[i.storePoint].comp += comp;
+                storeStatsMap[i.storePoint].park += park;
+                storeStatsMap[i.storePoint].debit += (i.debit || 0);
+                storeStatsMap[i.storePoint].qris += (i.qris || 0);
+                storeStatsMap[i.storePoint].phys += phys;
+                storeStatsMap[i.storePoint].expense += dailyExp;
+                if (!i.isCollected) storeStatsMap[i.storePoint].uncollectedPhys += phys;
+                storeStatsMap[i.storePoint].count++;
+
+                grandComp += comp;
+                grandPark += park;
+                grandExpense += dailyExp;
+                if (!i.isCollected) { uncolCash += phys; uncolPark += park; }
             }
         });
 
         const nowTime = new Date().getTime(), fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
         storeNames.forEach(store => {
             let data = storeStatsMap[store], activeClass = selectedStoreFilter === store ? 'active-filter' : '', isOverdue = (!data.lastReportDate || (nowTime - data.lastReportDate.getTime() > fourteenDaysMs));
-            container.innerHTML += `<div class="store-column-card ${activeClass}" onclick="filterStoreHistory('${store}')"><h4>${store} ${isOverdue ? '<span class="alert-badge-warning">⚠️ >2 Mgg</span>' : ''}</h4><div class="store-stat-item"><label>Omset Komp</label><span>${formatRp(data.comp)}</span></div><div class="store-stat-item"><label>Debit</label><span>${formatRp(data.debit)}</span></div><div class="store-stat-item"><label>QRIS</label><span>${formatRp(data.qris)}</span></div><div class="store-stat-item"><label>Fisik Masuk</label><span>${formatRp(data.phys)}</span></div><div class="store-stat-item" style="background:#fef2f2; padding:6px; border-radius:6px; margin:8px 0;"><label style="color:var(--danger);">Fisik (Toko)</label><span style="color:var(--danger);">${formatRp(data.uncollectedPhys)}</span></div><div class="store-stat-item"><label>Parkir</label><span>${formatRp(data.park)}</span></div><div style="text-align:right; font-size:0.8rem; color:var(--primary); margin-top:10px;">${data.count} Laporan</div></div>`;
+            container.innerHTML += `<div class="store-column-card ${activeClass}" onclick="filterStoreHistory('${store}')">
+                <h4>${store} ${isOverdue ? '<span class="alert-badge-warning">⚠️ >2 Mgg</span>' : ''}</h4>
+                <div class="store-stat-item"><label>Omset Komp</label><span>${formatRp(data.comp)}</span></div>
+                <div class="store-stat-item"><label>Debit</label><span>${formatRp(data.debit)}</span></div>
+                <div class="store-stat-item"><label>QRIS</label><span>${formatRp(data.qris)}</span></div>
+                <div class="store-stat-item"><label>Fisik Masuk</label><span>${formatRp(data.phys)}</span></div>
+                <div class="store-stat-item" style="background:#fef2f2; padding:6px; border-radius:6px; margin:8px 0;"><label style="color:var(--danger);">Fisik (Toko)</label><span style="color:var(--danger);">${formatRp(data.uncollectedPhys)}</span></div>
+                <div class="store-stat-item"><label>Parkir</label><span>${formatRp(data.park)}</span></div>
+                <div class="store-stat-item" style="border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 4px;"><label style="color: var(--danger); font-weight: 600;">Pengeluaran</label><span style="color: var(--danger);">${formatRp(data.expense)}</span></div>
+                <div style="text-align:right; font-size:0.8rem; color:var(--primary); margin-top:10px;">${data.count} Laporan</div>
+            </div>`;
         });
 
-        document.getElementById('grandTotalStoreComputer').innerText = formatRp(grandComp); document.getElementById('grandTotalStoreParking').innerText = formatRp(grandPark); document.getElementById('grandTotalUncollectedCash').innerText = formatRp(uncolCash); document.getElementById('grandTotalUncollectedParking').innerText = formatRp(uncolPark);
+        document.getElementById('grandTotalStoreComputer').innerText = formatRp(grandComp);
+        document.getElementById('grandTotalStoreParking').innerText = formatRp(grandPark);
+        document.getElementById('grandTotalStoreExpense').innerText = formatRp(grandExpense);
+        document.getElementById('grandTotalUncollectedCash').innerText = formatRp(uncolCash);
+        document.getElementById('grandTotalUncollectedParking').innerText = formatRp(uncolPark);
+
         renderStoreClosingsTable(baseFilteredLogs);
     }
 
@@ -1056,8 +1131,18 @@
         if (displayed.length === 0) { tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Belum ada rekap.</td></tr>`; return; }
         displayed.forEach(i => {
             let statusBadge = i.isCollected ? `<span class="badge badge-masuk">✔ Sudah (${i.collectorName || 'Pusat'})</span>` : `<span class="badge badge-keluar">❌ Belum</span>`;
-            let expenseFormatted = '-'; if (i.expenseDesc && i.expenseDesc !== '-') { let expenses = i.expenseDesc.includes('|') ? i.expenseDesc.split('|').map(e => e.trim()) : i.expenseDesc.split(',').map(e => e.trim()); expenseFormatted = `<div class="vertical-details">`; expenses.forEach(exp => { if (exp) expenseFormatted += `<div>• ${exp}</div>`; }); expenseFormatted += `</div>`; }
-            tbody.innerHTML += `<tr><td><button class="btn-action-icon" onclick="requestEditStore(${i.id})">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button></td><td><b>${i.storePoint}</b></td><td><span style="color:var(--text-muted); font-size:0.85rem;">${i.date}</span><br>${i.time}</td><td style="color: var(--primary); font-weight: 700;">${formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0))}</td><td style="color: var(--success);">${formatRp(i.parking||0)}</td><td style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td><td>${formatRp(i.qris||0)}</td><td>${formatRp(i.debit||0)}</td><td style="white-space:normal; max-width:200px;">${expenseFormatted}</td><td>${statusBadge}</td></tr>`;
+            let dailyExpense = calculateDailyStoreExpense(i);
+            let expenseFormatted = '-';
+            if (i.expenseDesc && i.expenseDesc !== '-') {
+                let expenses = i.expenseDesc.includes('|') ? i.expenseDesc.split('|').map(e => e.trim()) : i.expenseDesc.split(',').map(e => e.trim());
+                expenseFormatted = `<div class="vertical-details">`;
+                expenses.forEach(exp => { if (exp) expenseFormatted += `<div>• ${exp}</div>`; });
+                expenseFormatted += `<div class="daily-expense-total">Total Harian: ${formatRp(dailyExpense)}</div>`;
+                expenseFormatted += `</div>`;
+            } else if (dailyExpense > 0) {
+                expenseFormatted = `<div class="daily-expense-total" style="border-top:none; margin-top:0; padding-top:0;">Total Harian: ${formatRp(dailyExpense)}</div>`;
+            }
+            tbody.innerHTML += `<tr><td><button class="btn-action-icon" onclick="requestEditStore(${i.id})">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button></td><td><b>${i.storePoint}</b></td><td><span style="color:var(--text-muted); font-size:0.85rem;">${i.date}</span><br>${i.time}</td><td style="color: var(--primary); font-weight: 700;">${formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0))}</td><td style="color: var(--success);">${formatRp(i.parking||0)}</td><td style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td><td>${formatRp(i.qris||0)}</td><td>${formatRp(i.debit||0)}</td><td style="white-space:normal; max-width:240px;">${expenseFormatted}</td><td>${statusBadge}</td></tr>`;
         });
     }
 
@@ -1089,8 +1174,12 @@
         const { jsPDF } = window.jspdf; let doc = new jsPDF('l', 'mm', 'a4'); doc.setFontSize(16); doc.setTextColor(79, 70, 229); doc.text("Laporan Tutup Buku 5 Toko AWW", 14, 15);
         let m = document.getElementById('filterMonthSelect').value, y = document.getElementById('filterYearSelect').value; doc.setFontSize(10); doc.setTextColor(100, 100, 100); doc.text(`Periode: ${m}/${y} | Dicetak: ${new Date().toLocaleDateString('id-ID')}`, 14, 22);
         let baseFilteredLogs = storeClosings.filter(item => { if (!item.date) return false; let parts = item.date.split('/'); if (parts.length < 3) return false; return (m === 'all' || parts[1] === m) && (y === 'all' || parts[2] === y); });
-        let tableRows = []; baseFilteredLogs.forEach((i, index) => { tableRows.push([ index + 1, i.storePoint || '-', i.date + ' ' + (i.time || ''), formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0)), formatRp(i.parking || 0), formatRp(i.physicalCash || 0), formatRp(i.qris || 0), formatRp(i.debit || 0), i.isCollected ? `Selesai (${i.collectorName||''})` : 'Belum' ]); });
-        doc.autoTable({ startY: 28, head: [['No', 'Toko', 'Waktu', 'Omset (Komp)', 'Parkir', 'Fisik', 'QRIS', 'Debit', 'Status']], body: tableRows, theme: 'grid', headStyles: { fillColor: [79, 70, 229] }, styles: { fontSize: 8 } }); doc.save(`Laporan_Toko_AWW_${new Date().toISOString().split('T')[0]}.pdf`);
+        let tableRows = []; baseFilteredLogs.forEach((i, index) => {
+            let dailyExp = calculateDailyStoreExpense(i);
+            let expText = (i.expenseDesc && i.expenseDesc !== '-') ? `${i.expenseDesc}\n(Total: ${formatRp(dailyExp)})` : formatRp(dailyExp);
+            tableRows.push([ index + 1, i.storePoint || '-', i.date + ' ' + (i.time || ''), formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0)), formatRp(i.parking || 0), formatRp(i.physicalCash || 0), formatRp(i.qris || 0), formatRp(i.debit || 0), expText, i.isCollected ? `Selesai (${i.collectorName||''})` : 'Belum' ]);
+        });
+        doc.autoTable({ startY: 28, head: [['No', 'Toko', 'Waktu', 'Omset (Komp)', 'Parkir', 'Fisik', 'QRIS', 'Debit', 'Pengeluaran', 'Status']], body: tableRows, theme: 'grid', headStyles: { fillColor: [79, 70, 229] }, styles: { fontSize: 8 } }); doc.save(`Laporan_Toko_AWW_${new Date().toISOString().split('T')[0]}.pdf`);
     }
 
     function requestEditStore(id) { promptPin('Verifikasi Edit Toko', 'Masukkan Master PIN:', (pin) => { if (pin === masterPin) { openEditStoreModal(id); return true; } return false; }); }
@@ -1102,7 +1191,8 @@
         let oldItem = storeClosings.find(i => i.id === id); if (!oldItem) return;
         let debit = parseCleanNumber(document.getElementById('editDebitInput').value), qris = parseCleanNumber(document.getElementById('editQrisInput').value), phys = parseCleanNumber(document.getElementById('editPhysInput').value);
         let comp = debit + qris + phys, expense = document.getElementById('editExpenseInput').value.trim(), park = parseCleanNumber(document.getElementById('editParkInput').value);
-        storeClosings = storeClosings.map(i => i.id === id ? { ...i, debit, qris, physicalCash: phys, computerOmset: comp, expenseDesc: expense||'-', parking: park } : i);
+        let newExpenseTotal = calculateDailyStoreExpense({ expenseDesc: expense || '-' });
+        storeClosings = storeClosings.map(i => i.id === id ? { ...i, debit, qris, physicalCash: phys, computerOmset: comp, expenseDesc: expense||'-', expenseTotal: newExpenseTotal, parking: park } : i);
         storeAuditLogs.push({ id: Date.now(), time: `${new Date().toLocaleDateString('id-ID')} ${new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})}`, storePoint: oldItem.storePoint, details: `Koreksi Data (${oldItem.date}) | Alasan: ${reason} | Fisik Lama: ${formatRp(oldItem.physicalCash)} ➔ Baru: ${formatRp(phys)}` });
         db.ref('store_closings').set(storeClosings); db.ref('store_audit_logs').set(storeAuditLogs); document.getElementById('editStoreModal').style.display = 'none';
     }
