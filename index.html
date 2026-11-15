@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pencatatan Keuangan Pusat & Toko AWW</title>
-    <meta name="app-version" content="4.1.0-store-expense-total">
+    <meta name="app-version" content="4.2.0-store-expense-chart">
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,6 +186,66 @@
 
         .chart-container-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
         .chart-card { background: #fff; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+
+        /* EXPENSE ANALYTICS SECTION (BARISAN KHUSUS PENGELUARAN HARIAN TOKO) */
+        .expense-analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .expense-analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .expense-chart-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            position: relative;
+            min-height: 340px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .expense-chart-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+        .expense-breakdown-box {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: #fff;
+            overflow: hidden;
+        }
+        .expense-breakdown-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .expense-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .expense-bar-track {
+            width: 100%;
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .expense-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
 
         /* MODALS */
         .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); justify-content: center; align-items: center; animation: fadeIn 0.2s; padding: 15px; }
@@ -498,14 +558,14 @@
             <div class="card-header" style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid var(--border); margin-top: 30px;">
                 <div style="font-weight: 700; color: var(--text-main);">🔍 Filter Riwayat</div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <select id="filterMonthSelect" onchange="processAndRenderStoreData()" style="width: auto;">
+                    <select id="filterMonthSelect" onchange="syncExpenseFilterFromStore(); processAndRenderStoreData()" style="width: auto;">
                         <option value="all">Semua Bulan</option>
                         <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
                         <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
                         <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
                         <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
                     </select>
-                    <select id="filterYearSelect" onchange="processAndRenderStoreData()" style="width: auto;">
+                    <select id="filterYearSelect" onchange="syncExpenseFilterFromStore(); processAndRenderStoreData()" style="width: auto;">
                         <option value="all">Semua Tahun</option><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
                     </select>
                 </div>
@@ -534,6 +594,67 @@
                     </thead>
                     <tbody id="storeClosingSummaryTableBody"></tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- BAGIAN 3 (BARISAN KHUSUS): STATISTIK DIAGRAM LINGKARAN PENGELUARAN HARIAN TOKO -->
+        <div class="card" style="border-top: 4px solid var(--danger);">
+            <div class="card-header">
+                <div>
+                    <h3 style="color: var(--danger);">🍩 Statistik Pengeluaran Harian Toko (Bulanan)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Memantau perbandingan pengeluaran berulang seperti Gaji Parkir, Infak, Plastik, dll.</p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <select id="expenseChartStoreSelect" onchange="renderStoreExpenseAnalytics()" style="width: auto;">
+                        <option value="all">Semua Toko (5 Titik)</option>
+                        <option value="AWW Sambi">AWW Sambi</option>
+                        <option value="AWW Beji">AWW Beji</option>
+                        <option value="AWW Bandung">AWW Bandung</option>
+                        <option value="AWW Trenggalek">AWW Trenggalek</option>
+                        <option value="AWW Ponorogo">AWW Ponorogo</option>
+                    </select>
+                    <select id="expenseChartMonthSelect" onchange="renderStoreExpenseAnalytics()" style="width: auto;">
+                        <option value="all">Semua Bulan</option>
+                        <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                        <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                        <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                        <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                    </select>
+                    <select id="expenseChartYearSelect" onchange="renderStoreExpenseAnalytics()" style="width: auto;">
+                        <option value="all">Semua Tahun</option><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="expense-analytics-grid">
+                <!-- KOLOM KIRI: DIAGRAM LINGKARAN -->
+                <div class="expense-chart-box" id="expenseChartContainer">
+                    <div class="expense-chart-canvas-wrap">
+                        <canvas id="storeExpensePieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: RINCIAN PERINGKAT PENGELUARAN -->
+                <div class="expense-breakdown-box">
+                    <div style="padding: 14px 16px; background: #f8fafc; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">📋 Peringkat Jenis Pengeluaran</span>
+                        <span id="expenseTotalBadge" class="badge badge-keluar">Total: Rp 0</span>
+                    </div>
+                    <div class="expense-breakdown-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jenis Pengeluaran</th>
+                                    <th style="text-align: center;">Frekuensi</th>
+                                    <th style="text-align: right;">Total Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="storeExpenseBreakdownBody">
+                                <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Memuat statistik pengeluaran...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
         
@@ -679,6 +800,12 @@
 
     let cashflowPieChartInstance = null;
     let storeIncomeBarChartInstance = null;
+    let storeExpensePieChartInstance = null;
+
+    const expenseChartColors = [
+        '#ef4444', '#f59e0b', '#4f46e5', '#10b981', '#0ea5e9',
+        '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#64748b'
+    ];
 
     const standardDenominations = [
         { key: 'receh', label: 'Receh', emoji: '🪙' },
@@ -702,39 +829,56 @@
     function getActiveDenominations(vaultId) { return vaultId === 'b2' ? exchangeDenominations : standardDenominations; }
 
     // ==========================================
-    // HELPER PENTOTALAN PENGELUARAN TOKO HARIAN
+    // HELPER PARSING & PENTOTALAN PENGELUARAN TOKO
     // ==========================================
+    function parseStoreExpenseItems(item) {
+        const raw = item && item.expenseDesc;
+        if (!raw || raw === '-') return [];
+
+        const parts = raw.includes('|') ? raw.split('|') : raw.split(',');
+        const results = [];
+
+        parts.forEach(part => {
+            const trimmed = part.trim();
+            if (!trimmed) return;
+
+            let name = '';
+            let amount = 0;
+
+            // Pola 1: "Nama Keperluan (Rp 10.000)" atau "Nama Keperluan (10.000)"
+            const parenMatch = trimmed.match(/^(.*?)\s*\(\s*(?:Rp\s*)?([\d.,]+)\s*\)\s*$/i);
+            if (parenMatch) {
+                name = parenMatch[1].trim();
+                amount = parseCleanNumber(parenMatch[2]);
+            } else {
+                // Pola 2 (Fallback): "Nama Keperluan Rp 10.000" atau "Nama Keperluan 10.000"
+                const plainMatch = trimmed.match(/^(.*?)\s+(?:Rp\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*$/i);
+                if (plainMatch) {
+                    name = plainMatch[1].trim();
+                    amount = parseCleanNumber(plainMatch[2]);
+                }
+            }
+
+            if (amount > 0) {
+                const cleanName = (name || 'Lain-lain')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\b\w/g, c => c.toUpperCase());
+                results.push({ name: cleanName, amount });
+            }
+        });
+
+        return results;
+    }
+
     function calculateDailyStoreExpense(item) {
         if (!item) return 0;
         if (typeof item.expenseTotal === 'number' && !isNaN(item.expenseTotal) && item.expenseTotal > 0) {
             return item.expenseTotal;
         }
-        const raw = item.expenseDesc;
-        if (!raw || raw === '-') return 0;
-
-        let total = 0;
-        let foundParentheses = false;
-
-        // Mencari semua nominal di dalam kurung, misal: Infak (Rp 10.000), Plastik (Rp 25.000)
-        const parenRegex = /\(\s*(?:Rp\s*)?([\d.,]+)\s*\)/gi;
-        let match;
-        while ((match = parenRegex.exec(raw)) !== null) {
-            foundParentheses = true;
-            total += parseCleanNumber(match[1]);
-        }
-
-        // Fallback jika input manual tanpa tanda kurung, misal: "Bensin 20.000, Makan 15.000"
-        if (!foundParentheses) {
-            const parts = raw.includes('|') ? raw.split('|') : raw.split(',');
-            parts.forEach(part => {
-                const numMatch = part.trim().match(/(?:Rp\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*$/i);
-                if (numMatch) {
-                    total += parseCleanNumber(numMatch[1]);
-                }
-            });
-        }
-
-        return total;
+        const parsedItems = parseStoreExpenseItems(item);
+        return parsedItems.reduce((sum, entry) => sum + entry.amount, 0);
     }
 
     auth.onAuthStateChanged(user => {
@@ -766,7 +910,13 @@
             }
             renderAll();
         });
-        db.ref('store_closings').on('value', snapshot => { storeClosings = snapshot.val() || []; processAndRenderStoreData(); renderMonthlyRecap(); renderStoreRanking(); });
+        db.ref('store_closings').on('value', snapshot => {
+            storeClosings = snapshot.val() || [];
+            processAndRenderStoreData();
+            renderMonthlyRecap();
+            renderStoreRanking();
+            renderStoreExpenseAnalytics();
+        });
         db.ref('store_audit_logs').on('value', snapshot => { storeAuditLogs = snapshot.val() || []; renderStoreAuditLogs(); });
         db.ref('operational_expenses').on('value', snapshot => { operationalExpenses = snapshot.val() || []; renderMonthlyRecap(); });
 
@@ -777,11 +927,15 @@
         document.getElementById('recapMonthSelect').value = currentMonthStr;
         document.getElementById('recapYearSelect').value = currentYearStr;
 
-        // Default filter bulanan pada ringkasan per toko agar langsung tampil bulanan
         const filterMonthEl = document.getElementById('filterMonthSelect');
         const filterYearEl = document.getElementById('filterYearSelect');
         if (filterMonthEl) filterMonthEl.value = currentMonthStr;
         if (filterYearEl) filterYearEl.value = currentYearStr;
+
+        const expChartMonthEl = document.getElementById('expenseChartMonthSelect');
+        const expChartYearEl = document.getElementById('expenseChartYearSelect');
+        if (expChartMonthEl) expChartMonthEl.value = currentMonthStr;
+        if (expChartYearEl) expChartYearEl.value = currentYearStr;
 
         const rankingInput = document.getElementById('rankingDateInput');
         if (rankingInput) rankingInput.value = `${currentYearStr}-${currentMonthStr}-${String(now.getDate()).padStart(2, '0')}`;
@@ -797,7 +951,13 @@
         document.getElementById('slide2').className = num === 2 ? 'slide-section active' : 'slide-section';
         document.getElementById('navSlide1').className = num === 1 ? 'main-nav-btn active' : 'main-nav-btn';
         document.getElementById('navSlide2').className = num === 2 ? 'main-nav-btn active' : 'main-nav-btn';
-        if (num === 2) { renderMonthlyRecap(); renderStoreRanking(); processAndRenderStoreData(); renderStoreAuditLogs(); }
+        if (num === 2) {
+            renderMonthlyRecap();
+            renderStoreRanking();
+            processAndRenderStoreData();
+            renderStoreExpenseAnalytics();
+            renderStoreAuditLogs();
+        }
     }
     function requestSlide2() {
         let exchangeVault = vaults.find(v => v.id === 'b2'); let exchangePin = exchangeVault ? exchangeVault.pin : '5678';
@@ -1121,7 +1281,25 @@
         });
     }
 
-    function filterStoreHistory(store) { selectedStoreFilter = store; processAndRenderStoreData(); }
+    function filterStoreHistory(store) {
+        selectedStoreFilter = store;
+        const expStoreSel = document.getElementById('expenseChartStoreSelect');
+        if (expStoreSel) {
+            expStoreSel.value = store || 'all';
+            renderStoreExpenseAnalytics();
+        }
+        processAndRenderStoreData();
+    }
+
+    function syncExpenseFilterFromStore() {
+        const m = document.getElementById('filterMonthSelect').value;
+        const y = document.getElementById('filterYearSelect').value;
+        const expM = document.getElementById('expenseChartMonthSelect');
+        const expY = document.getElementById('expenseChartYearSelect');
+        if (expM) expM.value = m;
+        if (expY) expY.value = y;
+        renderStoreExpenseAnalytics();
+    }
 
     function renderStoreClosingsTable(filteredLogs) {
         let tbody = document.getElementById('storeClosingSummaryTableBody'), titleElem = document.getElementById('tableSectionTitle'), resetBtn = document.getElementById('resetFilterBtn'); if (!tbody) return; tbody.innerHTML = '';
@@ -1143,6 +1321,154 @@
                 expenseFormatted = `<div class="daily-expense-total" style="border-top:none; margin-top:0; padding-top:0;">Total Harian: ${formatRp(dailyExpense)}</div>`;
             }
             tbody.innerHTML += `<tr><td><button class="btn-action-icon" onclick="requestEditStore(${i.id})">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button></td><td><b>${i.storePoint}</b></td><td><span style="color:var(--text-muted); font-size:0.85rem;">${i.date}</span><br>${i.time}</td><td style="color: var(--primary); font-weight: 700;">${formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0))}</td><td style="color: var(--success);">${formatRp(i.parking||0)}</td><td style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td><td>${formatRp(i.qris||0)}</td><td>${formatRp(i.debit||0)}</td><td style="white-space:normal; max-width:240px;">${expenseFormatted}</td><td>${statusBadge}</td></tr>`;
+        });
+    }
+
+    // ==========================================
+    // DIAGRAM STATISTIK LINGKARAN PENGELUARAN HARIAN TOKO
+    // ==========================================
+    function renderStoreExpenseAnalytics() {
+        const storeFilter = document.getElementById('expenseChartStoreSelect').value;
+        const mFilter = document.getElementById('expenseChartMonthSelect').value;
+        const yFilter = document.getElementById('expenseChartYearSelect').value;
+        const tbody = document.getElementById('storeExpenseBreakdownBody');
+        const totalBadge = document.getElementById('expenseTotalBadge');
+        const chartContainer = document.getElementById('expenseChartContainer');
+
+        if (!tbody || !chartContainer) return;
+
+        const filteredClosings = storeClosings.filter(item => {
+            if (!item.date) return false;
+            const parts = item.date.split('/');
+            if (parts.length < 3) return false;
+            const storeMatch = (storeFilter === 'all' || item.storePoint === storeFilter);
+            const monthMatch = (mFilter === 'all' || parts[1] === mFilter);
+            const yearMatch = (yFilter === 'all' || parts[2] === yFilter);
+            return storeMatch && monthMatch && yearMatch;
+        });
+
+        const categoryMap = {};
+        let grandExpenseTotal = 0;
+
+        filteredClosings.forEach(item => {
+            const parsedItems = parseStoreExpenseItems(item);
+            parsedItems.forEach(entry => {
+                if (!categoryMap[entry.name]) {
+                    categoryMap[entry.name] = { name: entry.name, total: 0, count: 0 };
+                }
+                categoryMap[entry.name].total += entry.amount;
+                categoryMap[entry.name].count += 1;
+                grandExpenseTotal += entry.amount;
+            });
+        });
+
+        const sortedCategories = Object.values(categoryMap).sort((a, b) => b.total - a.total);
+        totalBadge.innerText = `Total: ${formatRp(grandExpenseTotal)}`;
+
+        if (storeExpensePieChartInstance) {
+            storeExpensePieChartInstance.destroy();
+            storeExpensePieChartInstance = null;
+        }
+
+        if (sortedCategories.length === 0 || grandExpenseTotal === 0) {
+            chartContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 30px;">
+                <div style="font-size: 2.2rem; margin-bottom: 8px;">📉</div>
+                <b>Belum ada data pengeluaran</b><br>
+                <span style="font-size: 0.85rem;">Tidak ditemukan pengeluaran toko pada periode/toko yang dipilih.</span>
+            </div>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada rincian pengeluaran.</td></tr>`;
+            return;
+        }
+
+        // Pastikan canvas selalu siap saat data tersedia
+        chartContainer.innerHTML = `<div class="expense-chart-canvas-wrap"><canvas id="storeExpensePieChart"></canvas></div>`;
+
+        // Batasi irisan diagram lingkaran maksimal 8 kategori teratas agar tetap terbaca jelas
+        let chartLabels = [];
+        let chartValues = [];
+        let chartColors = [];
+
+        if (sortedCategories.length <= 8) {
+            sortedCategories.forEach((cat, idx) => {
+                chartLabels.push(cat.name);
+                chartValues.push(cat.total);
+                chartColors.push(expenseChartColors[idx % expenseChartColors.length]);
+            });
+        } else {
+            const topSeven = sortedCategories.slice(0, 7);
+            const others = sortedCategories.slice(7);
+            const othersTotal = others.reduce((sum, c) => sum + c.total, 0);
+
+            topSeven.forEach((cat, idx) => {
+                chartLabels.push(cat.name);
+                chartValues.push(cat.total);
+                chartColors.push(expenseChartColors[idx]);
+            });
+            chartLabels.push(`Lainnya (${others.length} item)`);
+            chartValues.push(othersTotal);
+            chartColors.push('#94a3b8');
+        }
+
+        const ctxExpense = document.getElementById('storeExpensePieChart').getContext('2d');
+        storeExpensePieChartInstance = new Chart(ctxExpense, {
+            type: 'doughnut',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    data: chartValues,
+                    backgroundColor: chartColors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '58%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 12,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.parsed || 0;
+                                const pct = ((val / grandExpenseTotal) * 100).toFixed(1);
+                                return ` ${context.label}: ${formatRp(val)} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Render tabel peringkat pengeluaran lengkap di kolom kanan
+        tbody.innerHTML = '';
+        sortedCategories.forEach((cat, idx) => {
+            const pct = ((cat.total / grandExpenseTotal) * 100).toFixed(1);
+            const dotColor = idx < 7 || sortedCategories.length <= 8
+                ? expenseChartColors[idx % expenseChartColors.length]
+                : '#94a3b8';
+
+            tbody.innerHTML += `<tr>
+                <td>
+                    <div style="display: flex; align-items: center;">
+                        <span class="expense-dot" style="background: ${dotColor};"></span>
+                        <b style="color: var(--text-main);">${cat.name}</b>
+                        <span style="margin-left: auto; font-size: 0.78rem; font-weight: 700; color: var(--danger);">${pct}%</span>
+                    </div>
+                    <div class="expense-bar-track">
+                        <div class="expense-bar-fill" style="width: ${pct}%; background: ${dotColor};"></div>
+                    </div>
+                </td>
+                <td style="text-align: center; color: var(--text-muted); font-size: 0.85rem;">${cat.count}x</td>
+                <td style="text-align: right; font-weight: 700; color: var(--danger);">${formatRp(cat.total)}</td>
+            </tr>`;
         });
     }
 
