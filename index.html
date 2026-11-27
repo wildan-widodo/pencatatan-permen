@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pencatatan Keuangan Pusat & Toko AWW</title>
-    <meta name="app-version" content="4.5.0-store-pickup-history-view">
+    <meta name="app-version" content="4.6.0-pickup-sync-and-wa-parser">
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,11 +104,11 @@
         .highlight-box { background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 15px; border-radius: var(--radius-md); margin-bottom: 20px; }
         .form-group { margin-bottom: 16px; width: 100%; }
         label { display: block; margin-bottom: 8px; color: var(--text-main); font-weight: 600; font-size: 0.95rem; }
-        input[type="text"], input[type="datetime-local"], input[type="date"], input[type="email"], input[type="password"], select { 
+        input[type="text"], input[type="datetime-local"], input[type="date"], input[type="email"], input[type="password"], select, textarea { 
             width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; 
             font-size: 1rem; background: #fff; color: #333; transition: 0.2s; outline: none; box-sizing: border-box;
         }
-        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
         
         /* TABLE INPUT (RINCIAN NOMINAL LANGSUNG) */
         .denom-input-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; border: 1px solid var(--border); table-layout: auto; }
@@ -126,6 +126,7 @@
         .btn-primary { background: var(--primary); color: white; width: 100%; padding: 14px; font-size: 1.05rem; }
         .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
         .btn-warning { background: var(--warning); color: white; }
         .btn-pdf { background: #ef4444; color: white; }
         .btn-cancel { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
@@ -159,6 +160,7 @@
         .badge-keluar { background: var(--danger-light); color: #b91c1c; }
         .badge-collector { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
         .badge-period { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-weight: 600; text-transform: none; }
+        .badge-legacy-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 600; text-transform: none; font-size: 0.72rem; }
         
         .text-masuk { color: var(--success); font-weight: 700; }
         .text-keluar { color: var(--danger); font-weight: 700; }
@@ -267,42 +269,34 @@
             body { padding: 8px; }
             .container { padding: 0; }
             
-            /* Penyesuaian Lebar Penuh (100%) untuk Semua Card */
             .card, .total-card, .vault-card { width: 100%; padding: 16px; margin-bottom: 16px; box-sizing: border-box; }
             .total-card { padding: 20px 16px; flex-direction: column; align-items: flex-start; text-align: left; gap: 15px; }
             
-            /* Header & Navigasi */
             .app-header { flex-direction: column; align-items: stretch; gap: 12px; text-align: center; margin-bottom: 15px; }
             .app-header > div { justify-content: center; }
             .app-title { justify-content: center; font-size: 1.3rem; }
             .main-nav { display: flex; width: 100%; margin-bottom: 15px; }
             .main-nav-btn { flex: 1; padding: 10px 5px; font-size: 0.85rem; text-align: center; }
 
-            /* Dashboard Saldo */
             .grand-total-amount { font-size: 1.8rem; }
             .total-card > div:last-child { width: 100%; display: flex; flex-direction: column; }
             .total-card button { width: 100%; }
             
-            /* Brankas Cards */
             .vault-grid { grid-template-columns: 1fr; gap: 12px; }
             .vault-card .balance { font-size: 1.4rem; margin-bottom: 10px; }
             
-            /* Rincian Nominal Langsung (Form) */
             .denom-input-table { table-layout: fixed; width: 100%; }
             .denom-input-table th, .denom-input-table td { padding: 10px 8px; font-size: 0.85rem; }
             .denom-input-table input { font-size: 1rem; padding: 8px; }
             
-            /* Scroll Horizontal untuk Tabs */
             .tab-container { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; -webkit-overflow-scrolling: touch; justify-content: flex-start; }
             .tab-btn { white-space: nowrap; font-size: 0.85rem; padding: 8px 14px; flex-shrink: 0; }
             
-            /* Rekap Denominasi */
             .denom-summary-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
             .denom-summary-card { padding: 12px 10px; }
             .denom-badge { font-size: 1.5rem; margin-bottom: 5px; }
             .denom-summary-card .denom-amount { font-size: 1rem; }
             
-            /* Cashflow Toko (Slide 2) */
             .grand-store-summary { grid-template-columns: 1fr; gap: 15px; padding: 16px; }
             .grand-store-summary > div { border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 15px; }
             .grand-store-summary > div:last-child { border-bottom: none; padding-bottom: 0; }
@@ -311,12 +305,10 @@
             .chart-container-box { grid-template-columns: 1fr; }
             .chart-card { padding: 12px; }
             
-            /* Modal Responsiveness */
             .modal-content { padding: 20px; width: 95%; margin: 10px; max-height: 85vh; }
             .modal-buttons { flex-direction: column-reverse; gap: 10px; }
             .modal-buttons button { width: 100%; margin: 0; }
             
-            /* KHUSUS TABEL RIWAYAT DI HP: Munculkan Scroll Horizontal Hanya di Tabelnya */
             .table-responsive { overflow-x: auto; display: block; -webkit-overflow-scrolling: touch; }
             th, td { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
         }
@@ -606,7 +598,7 @@
                     <h3 style="color: #047857;">📦 Riwayat Khusus Pengambilan Permen di Toko</h3>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Menampilkan catatan pengambilan permen dari aplikasi tutup buku toko beserta jumlah permen diambil, pengambil, periode tanggal, dan waktu pengambilannya.</p>
                 </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
                     <select id="pickupHistoryStoreFilter" onchange="renderStorePickupHistory()" style="width: auto;">
                         <option value="all">Semua Toko (5 Titik)</option>
                         <option value="AWW Sambi">AWW Sambi</option>
@@ -615,6 +607,7 @@
                         <option value="AWW Trenggalek">AWW Trenggalek</option>
                         <option value="AWW Ponorogo">AWW Ponorogo</option>
                     </select>
+                    <button type="button" class="btn btn-success" onclick="openPasteWaPickupModal()" style="padding: 10px 14px; font-size: 0.88rem;">📋 Tempel Laporan WA</button>
                 </div>
             </div>
             <div class="table-responsive">
@@ -626,10 +619,11 @@
                             <th>Periode (Kapan s/d Kapan)</th>
                             <th>Pengambil</th>
                             <th style="text-align: right;">Jumlah Permen Diambil Saat Itu</th>
+                            <th style="text-align: center; width: 70px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="storePickupHistoryTableBody">
-                        <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">Memuat riwayat pengambilan permen...</td></tr>
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Memuat riwayat pengambilan permen...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -709,6 +703,63 @@
 </div>
 
 <!-- MODALS -->
+<!-- MODAL TEMPEL LAPORAN WA PENGAMBILAN PERMEN -->
+<div class="modal" id="pasteWaPickupModal">
+    <div class="modal-content">
+        <h3 style="color: #047857; margin-bottom: 8px;">📋 Sinkronisasi / Tempel Laporan WA Toko</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Tempel pesan laporan pengambilan permen dari WhatsApp toko di bawah ini. Kolom akan otomatis terisi dan mencegah data tergabung.</p>
+        
+        <div class="form-group">
+            <label>Tempel Teks WhatsApp di Sini:</label>
+            <textarea id="waPickupRawTextarea" rows="5" placeholder="*PENGAMBILAN PERMEN*&#10;🏪 *Toko:* AWW Ponorogo&#10;👤 *Pengambil:* Pak Sentot&#10;💰 *Nominal Permen:* Rp 455.781.600&#10;📅 *Periode Permen:* 24/10/2026 s/d 13/11/2026&#10;⏰ *Waktu Ambil:* 14/11/2026 17:14" oninput="parseWaPickupText(this.value)" style="font-size: 0.88rem; background: #f8fafc;"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Titik Toko</label>
+                <select id="waStorePointInput">
+                    <option value="AWW Sambi">AWW Sambi</option>
+                    <option value="AWW Beji">AWW Beji</option>
+                    <option value="AWW Bandung">AWW Bandung</option>
+                    <option value="AWW Trenggalek">AWW Trenggalek</option>
+                    <option value="AWW Ponorogo">AWW Ponorogo</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Pengambil</label>
+                <input type="text" id="waCollectorInput" placeholder="Contoh: Pak Sentot">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Tanggal Mulai Periode</label>
+                <input type="text" id="waStartDateInput" placeholder="DD/MM/YYYY">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Tanggal Akhir Periode</label>
+                <input type="text" id="waEndDateInput" placeholder="DD/MM/YYYY">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Waktu Pengambilan</label>
+                <input type="text" id="waPickupTimeInput" placeholder="14/11/2026 17:14">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Nominal Permen (Rp)</label>
+                <input type="text" id="waAmountInput" oninput="formatInputNumber(this)" placeholder="455.781.600" style="font-weight: 700; color: #047857;">
+            </div>
+        </div>
+
+        <div class="modal-buttons">
+            <button type="button" class="btn btn-cancel" onclick="document.getElementById('pasteWaPickupModal').style.display='none'">Batal</button>
+            <button type="button" class="btn btn-success" onclick="saveWaPickupRecord()" style="flex: 1;">Simpan ke Riwayat</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="pinModal">
     <div class="modal-content" style="max-width: 320px; text-align: center;">
         <h3 id="pinModalTitle" style="justify-content: center; font-size: 1.4rem;">Masukkan PIN</h3>
@@ -876,6 +927,12 @@
             .replace(/"/g, '&quot;');
     }
 
+    function normalizeStoreName(name) {
+        const raw = String(name || '').trim();
+        const found = storeNames.find(s => s.toLowerCase() === raw.toLowerCase());
+        return found || raw || 'Toko';
+    }
+
     function parseIndoDateToMs(dateStr) {
         if (!dateStr || typeof dateStr !== 'string') return 0;
         const cleanDate = dateStr.trim().split(' ')[0];
@@ -894,6 +951,21 @@
             }
         }
         return 0;
+    }
+
+    function parseIndoDateTimeToMs(dateTimeStr) {
+        if (!dateTimeStr || typeof dateTimeStr !== 'string') return 0;
+        const parts = dateTimeStr.trim().split(/\s+/);
+        const baseDateMs = parseIndoDateToMs(parts[0]);
+        if (!baseDateMs) return 0;
+        if (parts[1] && parts[1].includes(':')) {
+            const t = parts[1].split(':');
+            const hrs = Number(t[0]) || 0;
+            const mins = Number(t[1]) || 0;
+            const secs = Number(t[2]) || 0;
+            return baseDateMs + (hrs * 3600000) + (mins * 60000) + (secs * 1000);
+        }
+        return baseDateMs;
     }
 
     // ==========================================
@@ -995,7 +1067,12 @@
             storeCollectionLogs = rawVal ? (Array.isArray(rawVal) ? rawVal.filter(Boolean) : Object.values(rawVal)) : [];
             renderStorePickupHistory();
         });
-        db.ref('store_audit_logs').on('value', snapshot => { storeAuditLogs = snapshot.val() || []; renderStoreAuditLogs(); });
+        db.ref('store_audit_logs').on('value', snapshot => {
+            const rawVal = snapshot.val();
+            storeAuditLogs = rawVal ? (Array.isArray(rawVal) ? rawVal.filter(Boolean) : Object.values(rawVal)) : [];
+            renderStoreAuditLogs();
+            renderStorePickupHistory();
+        });
         db.ref('operational_expenses').on('value', snapshot => { operationalExpenses = snapshot.val() || []; renderMonthlyRecap(); });
 
         const now = new Date();
@@ -1044,7 +1121,7 @@
     }
 
     function formatNumber(num) { return isNaN(num) ? '' : new Intl.NumberFormat('id-ID').format(num); }
-    function parseCleanNumber(str) { return !str ? 0 : parseFloat(str.toString().replace(/\./g, '').replace(/,/g, '')) || 0; }
+    function parseCleanNumber(str) { return !str ? 0 : parseFloat(str.toString().replace(/[^\d]/g, '')) || 0; }
     function formatRp(num) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num); }
     function formatInputNumber(el) { el.value = parseCleanNumber(el.value) > 0 ? formatNumber(parseCleanNumber(el.value)) : ''; }
 
@@ -1285,8 +1362,103 @@
     }
 
     // ==========================================
+    // PARSING & SIMPAN LAPORAN WA PENGAMBILAN PERMEN
+    // ==========================================
+    function openPasteWaPickupModal() {
+        document.getElementById('waPickupRawTextarea').value = '';
+        document.getElementById('waCollectorInput').value = '';
+        document.getElementById('waStartDateInput').value = '';
+        document.getElementById('waEndDateInput').value = '';
+        document.getElementById('waPickupTimeInput').value = '';
+        document.getElementById('waAmountInput').value = '';
+        const filterVal = document.getElementById('pickupHistoryStoreFilter').value;
+        if (filterVal && filterVal !== 'all') {
+            document.getElementById('waStorePointInput').value = filterVal;
+        }
+        document.getElementById('pasteWaPickupModal').style.display = 'flex';
+    }
+
+    function parseWaPickupText(rawText) {
+        if (!rawText) return;
+        const cleanText = rawText.replace(/\*/g, '').replace(/\u00A0/g, ' ');
+
+        const storeMatch = cleanText.match(/Toko\s*:\s*([^\n\r]+)/i);
+        if (storeMatch) {
+            const matchedStore = normalizeStoreName(storeMatch[1]);
+            const sel = document.getElementById('waStorePointInput');
+            if (sel && storeNames.includes(matchedStore)) {
+                sel.value = matchedStore;
+            }
+        }
+
+        const collectorMatch = cleanText.match(/Pengambil\s*:\s*([^\n\r]+)/i);
+        if (collectorMatch) {
+            document.getElementById('waCollectorInput').value = collectorMatch[1].trim();
+        }
+
+        const amountMatch = cleanText.match(/Nominal(?:\s+Permen)?\s*:\s*(?:Rp\s*)?([\d.,]+)/i);
+        if (amountMatch) {
+            const numVal = parseCleanNumber(amountMatch[1]);
+            document.getElementById('waAmountInput').value = numVal > 0 ? formatNumber(numVal) : '';
+        }
+
+        const periodMatch = cleanText.match(/Periode(?:\s+Permen)?\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*(?:s\/d|-|sd|sampai)\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+        if (periodMatch) {
+            document.getElementById('waStartDateInput').value = periodMatch[1].trim();
+            document.getElementById('waEndDateInput').value = periodMatch[2].trim();
+        }
+
+        const timeMatch = cleanText.match(/Waktu\s+Ambil\s*:\s*([^\n\r]+)/i);
+        if (timeMatch) {
+            document.getElementById('waPickupTimeInput').value = timeMatch[1].trim();
+        }
+    }
+
+    function saveWaPickupRecord() {
+        const storePoint = normalizeStoreName(document.getElementById('waStorePointInput').value);
+        const collectorName = document.getElementById('waCollectorInput').value.trim();
+        const startDate = document.getElementById('waStartDateInput').value.trim();
+        const endDate = document.getElementById('waEndDateInput').value.trim();
+        const pickupTime = document.getElementById('waPickupTimeInput').value.trim();
+        const physAmount = parseCleanNumber(document.getElementById('waAmountInput').value);
+
+        if (!collectorName || !startDate || !endDate || !pickupTime || physAmount <= 0) {
+            alert('Pastikan Toko, Pengambil, Tanggal Mulai & Akhir Periode, Waktu Pengambilan, dan Nominal terisi lengkap!');
+            return;
+        }
+
+        const periodText = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
+        const newEntry = {
+            id: Date.now(),
+            source: 'wa_manual_sync',
+            storePoint,
+            collectorName,
+            startDate,
+            endDate,
+            periodText,
+            pickupTime,
+            physAmount
+        };
+
+        const updatedPickups = [...(storeBulkPickups || []), newEntry];
+        db.ref('store_bulk_pickups').set(updatedPickups);
+        document.getElementById('pasteWaPickupModal').style.display = 'none';
+    }
+
+    function deleteWaPickupRecord(logId) {
+        promptPin('Hapus Riwayat Pengambilan', 'Masukkan Master PIN untuk menghapus catatan riwayat ini:', (pin) => {
+            if (pin === masterPin) {
+                const updatedPickups = (storeBulkPickups || []).filter(item => Number(item.id) !== Number(logId));
+                db.ref('store_bulk_pickups').set(updatedPickups);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    // ==========================================
     // RIWAYAT KHUSUS PENGAMBILAN PERMEN DI TOKO
-    // (MEMBACA DATA PENGAMBILAN DARI APLIKASI TUTUP BUKU TOKO)
+    // (MEMBACA DATA PENGAMBILAN DARI APLIKASI TUTUP BUKU TOKO + LOG WA)
     // ==========================================
     function formatPeriodRangeText(datesArray) {
         const validDates = (datesArray || []).filter(Boolean);
@@ -1300,16 +1472,23 @@
         return `${firstDate} s/d ${lastDate}`;
     }
 
+    function countUniqueCalendarDays(datesArray) {
+        const set = new Set((datesArray || []).filter(Boolean).map(d => d.trim()));
+        return set.size;
+    }
+
     function buildConsolidatedStorePickupRecords() {
         const records = [];
         const coveredClosingIds = new Set();
+        const coveredRanges = []; // { storeNorm, startMs, endMs }
 
-        // 1. Baca dari node log pengambilan massal jika aplikasi tutup buku toko menyimpannya ke store_bulk_pickups / store_collection_logs
+        // 1. Baca dari node log pengambilan massal (store_bulk_pickups / store_collection_logs)
         const externalLogs = [...(storeBulkPickups || []), ...(storeCollectionLogs || [])];
         externalLogs.forEach(log => {
             if (!log) return;
             const pickupTimeStr = log.pickupTime || log.collectedAt || `${log.date || '-'} ${log.time || ''}`.trim();
-            const collector = log.collectorName || log.collector || 'Pusat';
+            const collector = (log.collectorName || log.collector || 'Pusat').trim();
+            const isDeletableWaLog = log.source === 'wa_manual_sync';
 
             if (Array.isArray(log.collectedClosingIds)) {
                 log.collectedClosingIds.forEach(id => coveredClosingIds.add(Number(id)));
@@ -1317,35 +1496,65 @@
 
             if (Array.isArray(log.stores) && log.stores.length > 0) {
                 log.stores.forEach((st, idx) => {
+                    const stName = normalizeStoreName(st.storePoint || log.storePoint);
                     const datesArr = Array.isArray(st.datesList) && st.datesList.length > 0
                         ? st.datesList
                         : (st.startDate && st.endDate ? [st.startDate, st.endDate] : (st.period ? [st.period] : []));
                     const periodStr = st.periodText || formatPeriodRangeText(datesArr);
+
+                    if (datesArr.length > 0) {
+                        const msList = datesArr.map(parseIndoDateToMs).filter(Boolean);
+                        if (msList.length > 0) {
+                            coveredRanges.push({
+                                storeNorm: stName.toLowerCase(),
+                                startMs: Math.min(...msList),
+                                endMs: Math.max(...msList)
+                            });
+                        }
+                    }
+
                     records.push({
-                        sortTime: Number(log.id || 0) + idx,
+                        logId: isDeletableWaLog ? log.id : null,
+                        sortTime: parseIndoDateTimeToMs(pickupTimeStr) || (Number(log.id || 0) + idx),
                         pickupTime: pickupTimeStr,
-                        storePoint: st.storePoint || log.storePoint || '-',
+                        storePoint: stName,
                         periodText: periodStr,
-                        daysCount: st.datesCount || datesArr.length || 1,
+                        daysCount: st.datesCount || countUniqueCalendarDays(datesArr) || 1,
                         collectorName: collector,
                         physAmount: Number(st.physAmount || st.amount || 0),
-                        parkAmount: Number(st.parkAmount || 0)
+                        parkAmount: Number(st.parkAmount || 0),
+                        isLegacyMerged: false
                     });
                 });
             } else if (log.storePoint || log.amount || log.physAmount) {
+                const stName = normalizeStoreName(log.storePoint);
                 const datesArr = Array.isArray(log.datesList) && log.datesList.length > 0
                     ? log.datesList
                     : (log.startDate && log.endDate ? [log.startDate, log.endDate] : []);
                 const periodStr = log.periodText || log.periode || formatPeriodRangeText(datesArr);
+
+                if (datesArr.length > 0) {
+                    const msList = datesArr.map(parseIndoDateToMs).filter(Boolean);
+                    if (msList.length > 0) {
+                        coveredRanges.push({
+                            storeNorm: stName.toLowerCase(),
+                            startMs: Math.min(...msList),
+                            endMs: Math.max(...msList)
+                        });
+                    }
+                }
+
                 records.push({
-                    sortTime: Number(log.id || 0),
+                    logId: isDeletableWaLog ? log.id : null,
+                    sortTime: parseIndoDateTimeToMs(pickupTimeStr) || Number(log.id || 0),
                     pickupTime: pickupTimeStr,
-                    storePoint: log.storePoint || '-',
+                    storePoint: stName,
                     periodText: periodStr,
-                    daysCount: log.datesCount || datesArr.length || 1,
+                    daysCount: log.datesCount || countUniqueCalendarDays(datesArr) || 1,
                     collectorName: collector,
                     physAmount: Number(log.physAmount || log.amount || 0),
-                    parkAmount: Number(log.parkAmount || 0)
+                    parkAmount: Number(log.parkAmount || 0),
+                    isLegacyMerged: false
                 });
             }
         });
@@ -1356,17 +1565,50 @@
             if (!item || !item.isCollected) return;
             if (coveredClosingIds.has(Number(item.id))) return;
 
-            const storeName = item.storePoint || 'Toko';
+            const storeName = normalizeStoreName(item.storePoint);
+            const itemDateMs = parseIndoDateToMs(item.date);
+
+            // Hindari duplikasi jika rentang tanggal ini sudah tercatat lewat log pengambilan massal / WA
+            if (itemDateMs > 0) {
+                const alreadyCovered = coveredRanges.some(rng =>
+                    rng.storeNorm === storeName.toLowerCase() &&
+                    itemDateMs >= rng.startMs &&
+                    itemDateMs <= rng.endMs
+                );
+                if (alreadyCovered) return;
+            }
+
             const collector = (item.collectorName || 'Pusat').trim();
-            const rawPickupTime = (item.collectedAt || item.collectionTime || item.pickupTime || '').trim();
-            const batchKey = item.bulkPickupId || item.pickupBatchId || item.collectionId || rawPickupTime || 'legacy_batch';
-            const groupKey = `${storeName}__${collector}__${batchKey}`;
+            const rawPickupTime = String(
+                item.collectedAt ||
+                item.collectionTime ||
+                item.pickupTime ||
+                item.collectedDate ||
+                item.pickupDate ||
+                item.takenAt ||
+                item.waktuAmbil ||
+                item.tanggalAmbil ||
+                ''
+            ).trim();
+
+            const rawBatchId = String(
+                item.bulkPickupId ||
+                item.pickupBatchId ||
+                item.collectionId ||
+                item.batchId ||
+                ''
+            ).trim();
+
+            const hasExplicitBatch = Boolean(rawBatchId || rawPickupTime);
+            const batchKey = rawBatchId || rawPickupTime || 'legacy_batch';
+            const groupKey = `${storeName.toLowerCase()}__${collector.toLowerCase()}__${batchKey}`;
 
             if (!groupedMap[groupKey]) {
                 groupedMap[groupKey] = {
                     storePoint: storeName,
                     collectorName: collector,
                     pickupTime: rawPickupTime || '',
+                    hasExplicitBatch,
                     dates: [],
                     physAmount: 0,
                     parkAmount: 0,
@@ -1375,11 +1617,11 @@
             }
 
             const grp = groupedMap[groupKey];
-            if (item.date) grp.dates.push(item.date);
+            if (item.date) grp.dates.push(item.date.trim());
             grp.physAmount += Number(item.physicalCash || 0);
             grp.parkAmount += Number(item.parking || 0);
 
-            const itemSort = parseIndoDateToMs(item.date) || Number(item.id || 0);
+            const itemSort = itemDateMs || Number(item.id || 0);
             if (itemSort > grp.latestClosingSort) {
                 grp.latestClosingSort = itemSort;
             }
@@ -1387,22 +1629,25 @@
 
         Object.values(groupedMap).forEach(grp => {
             const periodText = formatPeriodRangeText(grp.dates);
+            const uniqueDays = countUniqueCalendarDays(grp.dates);
             const fallbackTime = grp.pickupTime
                 ? grp.pickupTime
-                : `Tercatat di Tutup Buku (${periodText})`;
+                : `Tercatat di Tutup Buku`;
             const sortVal = grp.pickupTime
-                ? (parseIndoDateToMs(grp.pickupTime) || grp.latestClosingSort)
+                ? (parseIndoDateTimeToMs(grp.pickupTime) || grp.latestClosingSort)
                 : grp.latestClosingSort;
 
             records.push({
+                logId: null,
                 sortTime: sortVal,
                 pickupTime: fallbackTime,
                 storePoint: grp.storePoint,
                 periodText: periodText,
-                daysCount: grp.dates.length,
+                daysCount: uniqueDays || grp.dates.length,
                 collectorName: grp.collectorName,
                 physAmount: grp.physAmount,
-                parkAmount: grp.parkAmount
+                parkAmount: grp.parkAmount,
+                isLegacyMerged: !grp.hasExplicitBatch && uniqueDays > 1
             });
         });
 
@@ -1418,11 +1663,11 @@
         let records = buildConsolidatedStorePickupRecords();
 
         if (selectedStore && selectedStore !== 'all') {
-            records = records.filter(r => r.storePoint === selectedStore);
+            records = records.filter(r => normalizeStoreName(r.storePoint).toLowerCase() === selectedStore.toLowerCase());
         }
 
         if (records.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 22px;">Belum ada riwayat pengambilan permen di toko${selectedStore !== 'all' ? ` (${escapeHtml(selectedStore)})` : ''}.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 22px;">Belum ada riwayat pengambilan permen di toko${selectedStore !== 'all' ? ` (${escapeHtml(selectedStore)})` : ''}.</td></tr>`;
             return;
         }
 
@@ -1432,13 +1677,22 @@
                 ? `<br><span class="badge badge-period" style="margin-top:4px;">${rec.daysCount} hari tutup buku</span>`
                 : `<br><small style="color:var(--text-muted);">1 hari tutup buku</small>`;
 
+            const legacyWarning = rec.isLegacyMerged
+                ? `<br><span class="badge badge-legacy-warn" style="margin-top:4px;" title="Aplikasi toko belum menyimpan jam ambil pada data lama ini sehingga beberapa pengambilan oleh pengambil yang sama tergabung. Gunakan tombol Tempel Laporan WA untuk memisahkan.">⚠️ Gabungan DB (tanpa jam ambil)</span>`
+                : '';
+
             const parkSub = rec.parkAmount > 0
                 ? `<div style="font-size:0.8rem; color:#047857; margin-top:3px;">+ Parkir diambil: <b>${formatRp(rec.parkAmount)}</b></div>`
                 : '';
 
+            const actionCell = rec.logId
+                ? `<button type="button" class="btn-action-icon" style="color:var(--danger);" title="Hapus log WA ini" onclick="deleteWaPickupRecord(${rec.logId})">🗑️</button>`
+                : `<span style="color:var(--text-muted); font-size:0.8rem;">Auto</span>`;
+
             tbody.innerHTML += `<tr>
                 <td>
                     <b style="color:#0f172a;">🕒 ${escapeHtml(rec.pickupTime)}</b>
+                    ${legacyWarning}
                 </td>
                 <td>
                     <b>🏪 ${escapeHtml(rec.storePoint)}</b>
@@ -1454,6 +1708,7 @@
                     <div class="text-masuk" style="font-size: 1.08rem;">${formatRp(rec.physAmount)}</div>
                     ${parkSub}
                 </td>
+                <td style="text-align: center;">${actionCell}</td>
             </tr>`;
         });
     }
@@ -1467,26 +1722,28 @@
         storeNames.forEach(store => { storeStatsMap[store] = { comp: 0, park: 0, debit: 0, qris: 0, phys: 0, uncollectedPhys: 0, expense: 0, count: 0, lastReportDate: null }; });
 
         storeClosings.forEach(item => {
-            if (storeNames.includes(item.storePoint) && item.date) {
-                let parts = item.date.split('/'); if (parts.length >= 3) { let itemDateObj = new Date(parts[2], parts[1] - 1, parts[0]), currentStats = storeStatsMap[item.storePoint]; if (!currentStats.lastReportDate || itemDateObj > currentStats.lastReportDate) currentStats.lastReportDate = itemDateObj; }
+            const stName = normalizeStoreName(item.storePoint);
+            if (storeNames.includes(stName) && item.date) {
+                let parts = item.date.split('/'); if (parts.length >= 3) { let itemDateObj = new Date(parts[2], parts[1] - 1, parts[0]), currentStats = storeStatsMap[stName]; if (!currentStats.lastReportDate || itemDateObj > currentStats.lastReportDate) currentStats.lastReportDate = itemDateObj; }
             }
         });
 
         baseFilteredLogs.forEach(i => {
-            if (storeNames.includes(i.storePoint)) {
+            const stName = normalizeStoreName(i.storePoint);
+            if (storeNames.includes(stName)) {
                 let comp = i.computerOmset || ((i.debit || 0) + (i.qris || 0) + (i.physicalCash || 0));
                 let park = i.parking || 0;
                 let phys = i.physicalCash || 0;
                 let dailyExp = calculateDailyStoreExpense(i);
 
-                storeStatsMap[i.storePoint].comp += comp;
-                storeStatsMap[i.storePoint].park += park;
-                storeStatsMap[i.storePoint].debit += (i.debit || 0);
-                storeStatsMap[i.storePoint].qris += (i.qris || 0);
-                storeStatsMap[i.storePoint].phys += phys;
-                storeStatsMap[i.storePoint].expense += dailyExp;
-                if (!i.isCollected) storeStatsMap[i.storePoint].uncollectedPhys += phys;
-                storeStatsMap[i.storePoint].count++;
+                storeStatsMap[stName].comp += comp;
+                storeStatsMap[stName].park += park;
+                storeStatsMap[stName].debit += (i.debit || 0);
+                storeStatsMap[stName].qris += (i.qris || 0);
+                storeStatsMap[stName].phys += phys;
+                storeStatsMap[stName].expense += dailyExp;
+                if (!i.isCollected) storeStatsMap[stName].uncollectedPhys += phys;
+                storeStatsMap[stName].count++;
 
                 grandComp += comp;
                 grandPark += park;
@@ -1524,7 +1781,7 @@
         const tbody = document.getElementById('storeRankingTableBody'), dateInput = document.getElementById('rankingDateInput'); if (!tbody || !dateInput) return;
         let selectedVal = dateInput.value; if (!selectedVal) { tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Pilih tanggal terlebih dahulu.</td></tr>`; return; }
         let p = selectedVal.split('-'), formattedSearchDate = `${p[2]}/${p[1]}/${p[0]}`, storeDataMap = {}; storeNames.forEach(s => storeDataMap[s] = { storeName: s, compOmset: 0, parking: 0, totalDaily: 0, hasReport: false });
-        storeClosings.forEach(item => { if (item.date === formattedSearchDate && storeNames.includes(item.storePoint)) { let comp = item.computerOmset || ((item.debit || 0) + (item.qris || 0) + (item.physicalCash || 0)), park = item.parking || 0; storeDataMap[item.storePoint].compOmset += comp; storeDataMap[item.storePoint].parking += park; storeDataMap[item.storePoint].totalDaily += (comp + park); storeDataMap[item.storePoint].hasReport = true; } });
+        storeClosings.forEach(item => { const stName = normalizeStoreName(item.storePoint); if (item.date === formattedSearchDate && storeNames.includes(stName)) { let comp = item.computerOmset || ((item.debit || 0) + (item.qris || 0) + (item.physicalCash || 0)), park = item.parking || 0; storeDataMap[stName].compOmset += comp; storeDataMap[stName].parking += park; storeDataMap[stName].totalDaily += (comp + park); storeDataMap[stName].hasReport = true; } });
         let rankingList = Object.values(storeDataMap).sort((a, b) => b.totalDaily - a.totalDaily); tbody.innerHTML = '';
         rankingList.forEach((data, index) => {
             let rankNum = index + 1, badgeClass = 'rank-badge'; if (rankNum === 1) badgeClass += ' rank-1'; else if (rankNum === 2) badgeClass += ' rank-2'; else if (rankNum === 3) badgeClass += ' rank-3';
@@ -1560,13 +1817,14 @@
 
     function renderStoreClosingsTable(filteredLogs) {
         let tbody = document.getElementById('storeClosingSummaryTableBody'), titleElem = document.getElementById('tableSectionTitle'), resetBtn = document.getElementById('resetFilterBtn'); if (!tbody) return; tbody.innerHTML = '';
-        let displayed = selectedStoreFilter ? filteredLogs.filter(i => i.storePoint === selectedStoreFilter) : filteredLogs;
+        let displayed = selectedStoreFilter ? filteredLogs.filter(i => normalizeStoreName(i.storePoint) === selectedStoreFilter) : filteredLogs;
         displayed.sort((a, b) => { let parseDt = (item) => { let dParts = (item.date || '').split('/'); let tParts = (item.time || '00:00:00').split(':'); if (dParts.length < 3) return 0; return new Date(dParts[2], dParts[1] - 1, dParts[0], tParts[0] || 0, tParts[1] || 0, tParts[2] || 0).getTime(); }; return parseDt(b) - parseDt(a); });
         if (selectedStoreFilter) { titleElem.innerText = `📋 Riwayat: ${selectedStoreFilter}`; resetBtn.style.display = 'inline-block'; } else { titleElem.innerText = `📋 Riwayat Lengkap Tutup Buku`; resetBtn.style.display = 'none'; }
         if (displayed.length === 0) { tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Belum ada rekap.</td></tr>`; return; }
         displayed.forEach(i => {
+            const pickupTimeDisplay = i.collectedAt || i.collectionTime || i.pickupTime || i.waktuAmbil || '';
             let statusBadge = i.isCollected
-                ? `<span class="badge badge-masuk">✔ Sudah (${i.collectorName || 'Pusat'})</span>${i.collectedAt ? `<br><small style="color:var(--text-muted);">${i.collectedAt}</small>` : ''}`
+                ? `<span class="badge badge-masuk">✔ Sudah (${i.collectorName || 'Pusat'})</span>${pickupTimeDisplay ? `<br><small style="color:var(--text-muted);">${pickupTimeDisplay}</small>` : ''}`
                 : `<span class="badge badge-keluar">❌ Belum</span>`;
             let dailyExpense = calculateDailyStoreExpense(i);
             let expenseFormatted = '-';
@@ -1579,7 +1837,7 @@
             } else if (dailyExpense > 0) {
                 expenseFormatted = `<div class="daily-expense-total" style="border-top:none; margin-top:0; padding-top:0;">Total Harian: ${formatRp(dailyExpense)}</div>`;
             }
-            tbody.innerHTML += `<tr><td><button class="btn-action-icon" onclick="requestEditStore(${i.id})">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button></td><td><b>${i.storePoint}</b></td><td><span style="color:var(--text-muted); font-size:0.85rem;">${i.date}</span><br>${i.time}</td><td style="color: var(--primary); font-weight: 700;">${formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0))}</td><td style="color: var(--success);">${formatRp(i.parking||0)}</td><td style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td><td>${formatRp(i.qris||0)}</td><td>${formatRp(i.debit||0)}</td><td style="white-space:normal; max-width:240px;">${expenseFormatted}</td><td>${statusBadge}</td></tr>`;
+            tbody.innerHTML += `<tr><td><button class="btn-action-icon" onclick="requestEditStore(${i.id})">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button></td><td><b>${normalizeStoreName(i.storePoint)}</b></td><td><span style="color:var(--text-muted); font-size:0.85rem;">${i.date}</span><br>${i.time}</td><td style="color: var(--primary); font-weight: 700;">${formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0))}</td><td style="color: var(--success);">${formatRp(i.parking||0)}</td><td style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td><td>${formatRp(i.qris||0)}</td><td>${formatRp(i.debit||0)}</td><td style="white-space:normal; max-width:240px;">${expenseFormatted}</td><td>${statusBadge}</td></tr>`;
         });
     }
 
@@ -1600,7 +1858,7 @@
             if (!item.date) return false;
             const parts = item.date.split('/');
             if (parts.length < 3) return false;
-            const storeMatch = (storeFilter === 'all' || item.storePoint === storeFilter);
+            const storeMatch = (storeFilter === 'all' || normalizeStoreName(item.storePoint) === storeFilter);
             const monthMatch = (mFilter === 'all' || parts[1] === mFilter);
             const yearMatch = (yFilter === 'all' || parts[2] === yFilter);
             return storeMatch && monthMatch && yearMatch;
@@ -1759,7 +2017,7 @@
         let tableRows = []; baseFilteredLogs.forEach((i, index) => {
             let dailyExp = calculateDailyStoreExpense(i);
             let expText = (i.expenseDesc && i.expenseDesc !== '-') ? `${i.expenseDesc}\n(Total: ${formatRp(dailyExp)})` : formatRp(dailyExp);
-            tableRows.push([ index + 1, i.storePoint || '-', i.date + ' ' + (i.time || ''), formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0)), formatRp(i.parking || 0), formatRp(i.physicalCash || 0), formatRp(i.qris || 0), formatRp(i.debit || 0), expText, i.isCollected ? `Selesai (${i.collectorName||''})` : 'Belum' ]);
+            tableRows.push([ index + 1, normalizeStoreName(i.storePoint) || '-', i.date + ' ' + (i.time || ''), formatRp((i.physicalCash || 0) + (i.qris || 0) + (i.debit || 0)), formatRp(i.parking || 0), formatRp(i.physicalCash || 0), formatRp(i.qris || 0), formatRp(i.debit || 0), expText, i.isCollected ? `Selesai (${i.collectorName||''})` : 'Belum' ]);
         });
         doc.autoTable({ startY: 28, head: [['No', 'Toko', 'Waktu', 'Omset (Komp)', 'Parkir', 'Fisik', 'QRIS', 'Debit', 'Pengeluaran', 'Status']], body: tableRows, theme: 'grid', headStyles: { fillColor: [79, 70, 229] }, styles: { fontSize: 8 } }); doc.save(`Laporan_Toko_AWW_${new Date().toISOString().split('T')[0]}.pdf`);
     }
