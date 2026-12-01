@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Pencatatan Keuangan Pusat & Toko AWW</title>
-    <meta name="app-version" content="4.9.2-zfold6-responsive">
+    <meta name="app-version" content="4.9.3-zero-offside-cqi">
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,32 +82,34 @@
         .slide-section { display: none; width: 100%; max-width: 100%; }
         .slide-section.active { display: block; animation: fadeIn 0.3s ease-out; }
 
-        /* CARDS & CONTAINERS (overflow-x: clip mencegah terpotongnya border/shadow tanpa merusak scroll tabel internal) */
-        .card { background: var(--card-bg); padding: 22px; border-radius: var(--radius-lg); margin-bottom: 22px; box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.8); overflow-x: clip; width: 100%; max-width: 100%; }
+        /* CARDS & CONTAINERS */
+        .card { background: var(--card-bg); padding: 22px; border-radius: var(--radius-lg); margin-bottom: 22px; box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.8); overflow-x: clip; width: 100%; max-width: 100%; min-width: 0; }
         .card-header { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         h3 { font-size: 1.15rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin:0; }
 
-        /* DASHBOARD GRAND TOTAL (POSISI TENGAH) */
+        /* DASHBOARD GRAND TOTAL (CONTAINER-QUERY SCALING) */
         .total-card { 
             background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); 
             color: white; padding: 24px 28px; border-radius: var(--radius-lg); margin-bottom: 22px; 
             box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2); 
             display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px; width: 100%; max-width: 100%;
+            container-type: inline-size; overflow: hidden;
         }
         .total-card h3 { color: rgba(255,255,255,0.92); font-weight: 500; font-size: 1rem; justify-content: center; }
-        .grand-total-amount { font-size: clamp(1.6rem, 4vw, 2.35rem); font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.12); margin-top: 4px; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; max-width: 100%; }
+        .grand-total-amount { font-size: clamp(1.45rem, 8.8cqi, 2.35rem); font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.12); margin-top: 4px; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; max-width: 100%; white-space: nowrap; }
 
-        /* VAULT GRID (ANTI OFFSIDE & ANTI BLANK SPOT) */
+        /* VAULT GRID (ANTI OFFSIDE DENGAN CONTAINER QUERY) */
         .vault-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
         .vault-card { 
-            background: #ffffff; padding: 20px 16px; border-radius: var(--radius-md); 
+            background: #ffffff; padding: 20px 14px; border-radius: var(--radius-md); 
             border: 1px solid var(--border); border-top: 5px solid var(--success); 
             box-shadow: var(--shadow-sm); transition: transform 0.2s; position: relative; width: 100%; min-width: 0;
             text-align: center; display: flex; flex-direction: column; justify-content: space-between;
+            container-type: inline-size; overflow: hidden;
         }
         .vault-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-        .vault-card h4 { font-size: 1rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-align: center; }
-        .vault-card .balance { font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 800; color: #0f172a; margin-bottom: 14px; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; }
+        .vault-card h4 { font-size: 0.98rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-align: center; }
+        .vault-card .balance { font-size: clamp(1.15rem, 9.2cqi, 1.7rem); font-weight: 800; color: #0f172a; margin-bottom: 14px; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
         
         .pin-btn { 
             background: var(--danger-light); color: var(--danger); border: none; padding: 10px 12px; 
@@ -121,10 +123,10 @@
         .brankas-split-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 22px; width: 100%; }
         .brankas-split-layout > * { min-width: 0; }
         @media (min-width: 680px) { 
-            .brankas-split-layout { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 20px; align-items: start; } 
+            .brankas-split-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; } 
         }
         @media (min-width: 1024px) { 
-            .brankas-split-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; } 
+            .brankas-split-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; } 
         }
 
         /* FORM STYLING */
@@ -144,9 +146,9 @@
             background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px;
             padding: 12px 14px; margin-bottom: 16px; text-align: center;
         }
-        .edit-live-summary > div { min-width: 0; }
+        .edit-live-summary > div { min-width: 0; container-type: inline-size; overflow: hidden; }
         .edit-live-summary span { display: block; font-size: 0.75rem; font-weight: 700; color: #4338ca; text-transform: uppercase; }
-        .edit-live-summary strong { display: block; font-size: clamp(1.05rem, 2.5vw, 1.22rem); font-weight: 800; color: #1e1b4b; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .edit-live-summary strong { display: block; font-size: clamp(0.95rem, 9cqi, 1.22rem); font-weight: 800; color: #1e1b4b; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .edit-expense-row {
             display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; align-items: center;
         }
@@ -165,13 +167,13 @@
 
         /* TABLE INPUT (RINCIAN NOMINAL LANGSUNG - FIXED PROPORTIONAL) */
         .denom-input-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; border: 1px solid var(--border); table-layout: fixed; }
-        .denom-input-table th:first-child, .denom-input-table td:first-child { width: 44%; }
-        .denom-input-table th:last-child, .denom-input-table td:last-child { width: 56%; text-align: center; }
-        .denom-input-table th, .denom-input-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; word-break: break-word; }
+        .denom-input-table th:first-child, .denom-input-table td:first-child { width: 42%; }
+        .denom-input-table th:last-child, .denom-input-table td:last-child { width: 58%; text-align: center; }
+        .denom-input-table th, .denom-input-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; word-break: break-word; }
         .denom-input-table th { background: #f8fafc; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
         .denom-input-table tr:last-child td { border-bottom: none; }
         .denom-input-table input { 
-            text-align: center; font-weight: 800; font-size: clamp(1.02rem, 2.2vw, 1.2rem); padding: 9px 8px; 
+            text-align: center; font-weight: 800; font-size: clamp(0.98rem, 2.2vw, 1.18rem); padding: 9px 6px; 
             background: #f8fafc; border: 1px solid transparent; width: 100%; min-width: 0; box-sizing: border-box;
             font-variant-numeric: tabular-nums;
         }
@@ -188,7 +190,7 @@
         .btn-cancel { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
         .btn-cancel:hover { background: #e2e8f0; }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-        .btn-action-icon { background: #f1f5f9; border: none; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+        .btn-action-icon { background: #f1f5f9; border: none; padding: 6px 7px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
         .btn-action-icon:hover { background: #e2e8f0; transform: scale(1.05); }
 
         /* TABS (PILLS) */
@@ -202,20 +204,34 @@
         .store-history-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; margin-bottom: 16px; }
         .store-history-tabs .tab-btn { text-align: center; padding: 11px 12px; font-weight: 700; white-space: normal; }
 
-        /* SUMMARIES & BADGES (GRID PRESISI TANPA BLOWOUT) */
-        .denom-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
-        .denom-summary-card { background: #fff; border: 1px solid var(--border); padding: 14px 10px; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm); transition: 0.2s; min-width: 0; }
-        .denom-badge { font-size: 1.65rem; margin-bottom: 6px; }
-        .denom-summary-card .denom-amount { font-weight: 800; font-size: clamp(0.95rem, 1.8vw, 1.18rem); line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; }
+        /* SUMMARIES & BADGES (REKAP FISIK PER PECAHAN - ANTI OFFSIDE DI SEMUA LAYAR) */
+        .denom-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: 100%; }
+        .denom-summary-card { 
+            background: #fff; border: 1px solid var(--border); padding: 14px 8px; border-radius: var(--radius-md); 
+            text-align: center; box-shadow: var(--shadow-sm); transition: 0.2s; min-width: 0; 
+            container-type: inline-size; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .denom-badge { font-size: 1.55rem; margin-bottom: 6px; line-height: 1.1; }
+        .denom-summary-card h5 { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 5px; line-height: 1.25; }
+        .denom-summary-card .denom-amount { 
+            font-weight: 800; 
+            font-size: clamp(0.84rem, 9.2cqi, 1.16rem); 
+            line-height: 1.25; 
+            text-align: center; 
+            font-variant-numeric: tabular-nums; 
+            white-space: nowrap;
+            max-width: 100%;
+        }
 
-        /* TABEL UTAMA (AMAN DARI OFFSIDE DI SEMUA LEBAR LAYAR) */
+        /* TABEL UTAMA (AMAN DARI OFFSIDE DI DESKTOP & SELULER) */
         .table-responsive { width: 100%; max-width: 100%; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow-x: auto; -webkit-overflow-scrolling: touch; display: block; }
-        table { width: 100%; min-width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: middle; }
-        th { background: #f8fafc; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.78rem; white-space: nowrap; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
+        th { background: #f8fafc; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.76rem; white-space: nowrap; }
         tbody tr:hover { background: #f8fafc; }
         
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 9px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
         .badge-masuk { background: var(--success-light); color: #047857; }
         .badge-keluar { background: var(--danger-light); color: #b91c1c; }
         .badge-collector { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
@@ -224,33 +240,59 @@
         
         .text-masuk { color: var(--success); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .text-keluar { color: var(--danger); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        td.nominal-center { font-weight: 700; font-size: 1.02rem; white-space: nowrap; }
-        .vertical-details { font-size: 0.85rem; line-height: 1.5; color: #475569; text-align: center; min-width: 140px; } 
-        .daily-expense-total { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #cbd5e1; color: var(--danger); font-weight: 700; font-size: 0.88rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        td.nominal-center { font-weight: 700; font-size: 0.96rem; white-space: nowrap; }
+        .vertical-details { font-size: 0.82rem; line-height: 1.45; color: #475569; text-align: center; min-width: 135px; } 
+        .daily-expense-total { margin-top: 5px; padding-top: 4px; border-top: 1px dashed #cbd5e1; color: var(--danger); font-weight: 700; font-size: 0.84rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-        /* STORE DASHBOARD (SLIDE 2 - NOMINAL TENGAH & MULTI-KOLOM RAPI) */
+        /* KHUSUS TABEL PERPUTARAN BULAN INI (DI KOLOM KANAN DESKTOP AGAR PAS 100%) */
+        #summaryContentArea th, #summaryContentArea td { padding: 9px 7px; font-size: 0.84rem; }
+        #summaryContentArea td.nominal-center, #summaryContentArea td.text-masuk, #summaryContentArea td.text-keluar { font-size: 0.86rem; }
+
+        /* STORE DASHBOARD (SLIDE 2 - RINGKASAN 5 TOKO & ARUS KAS ANTI OFFSIDE) */
         .grand-store-summary { 
-            background: #fff; border: 1px solid var(--border); padding: 18px; 
+            background: #fff; border: 1px solid var(--border); padding: 16px; 
             border-radius: var(--radius-md); margin-bottom: 22px; display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; box-shadow: var(--shadow-sm); width: 100%;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; box-shadow: var(--shadow-sm); width: 100%;
         }
-        .grand-store-summary > div { padding: 10px 8px; text-align: center; min-width: 0; border-radius: 8px; background: #f8fafc; border: 1px solid #f1f5f9; }
-        .grand-store-summary span { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 6px; text-align: center; }
-        .grand-store-summary div div { font-size: clamp(1.15rem, 2.2vw, 1.48rem); font-weight: 800; color: var(--text-main); line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; }
+        .grand-store-summary > div { 
+            padding: 12px 8px; text-align: center; min-width: 0; border-radius: 10px; 
+            background: #f8fafc; border: 1px solid #f1f5f9; 
+            container-type: inline-size; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .grand-store-summary span { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 6px; text-align: center; line-height: 1.25; }
+        .grand-store-summary div div { 
+            font-size: clamp(0.92rem, 9.2cqi, 1.48rem); 
+            font-weight: 800; 
+            color: var(--text-main); 
+            line-height: 1.25; 
+            text-align: center; 
+            font-variant-numeric: tabular-nums; 
+            white-space: nowrap;
+            max-width: 100%;
+        }
 
         .store-columns-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-bottom: 22px; width: 100%; }
         .store-column-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--primary); padding: 16px; border-radius: var(--radius-md); cursor: pointer; transition: 0.2s; box-shadow: var(--shadow-sm); text-align: center; min-width: 0; }
         .store-column-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary); }
         .store-column-card.active-filter { background: #eff6ff; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
-        .store-column-card h4 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 12px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center; }
+        .store-column-card h4 { font-size: 1.08rem; color: var(--text-main); margin-bottom: 12px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center; flex-wrap: wrap; }
         
         .store-stats-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-        .store-stat-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #f8fafc; padding: 8px 6px; border-radius: 8px; border: 1px solid #f1f5f9; min-width: 0; }
+        .store-stat-item { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; 
+            background: #f8fafc; padding: 8px 5px; border-radius: 8px; border: 1px solid #f1f5f9; min-width: 0; 
+            container-type: inline-size; overflow: hidden;
+        }
         .store-stat-item.full-span { grid-column: 1 / -1; background: #eef2ff; border-color: #e0e7ff; }
         .store-stat-item.danger-box { background: #fef2f2; border-color: #fecaca; }
         .store-stat-item label { color: var(--text-muted); font-size: 0.72rem; margin: 0 0 3px 0; font-weight: 700; text-transform: uppercase; }
-        .store-stat-item span { font-weight: 800; color: var(--text-main); text-align: center; font-size: clamp(0.9rem, 1.7vw, 1.05rem); line-height: 1.25; font-variant-numeric: tabular-nums; }
-        .store-stat-item.full-span span { font-size: clamp(1.08rem, 2vw, 1.25rem); }
+        .store-stat-item span { 
+            font-weight: 800; color: var(--text-main); text-align: center; 
+            font-size: clamp(0.84rem, 9.2cqi, 1.08rem); 
+            line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%;
+        }
+        .store-stat-item.full-span span { font-size: clamp(1rem, 9cqi, 1.28rem); }
 
         .chart-container-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; width: 100%; }
         .chart-card { background: #fff; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); min-width: 0; height: 290px; position: relative; }
@@ -327,7 +369,6 @@
 
         /* =========================================================
            TIER A: LAYAR DALAM Z FOLD 6 & TABLET (481px - 960px)
-           Mengisi layar lebar secara proporsional tanpa blank spot
            ========================================================= */
         @media (min-width: 481px) and (max-width: 960px) {
             body { padding: 12px; }
@@ -335,28 +376,26 @@
             .total-card { padding: 20px; margin-bottom: 18px; }
             
             /* 3 Brankas sejajar 1 baris rapi tanpa ruang kosong */
-            .vault-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-            .vault-card { padding: 14px 10px; }
-            .vault-card h4 { font-size: 0.92rem; }
-            .vault-card .balance { font-size: clamp(1.15rem, 2.5vw, 1.48rem); margin-bottom: 10px; }
-            .pin-btn { padding: 8px 8px; font-size: 0.82rem; }
+            .vault-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+            .vault-card { padding: 14px 8px; }
+            .vault-card h4 { font-size: 0.9rem; }
+            .vault-card .balance { font-size: clamp(1rem, 9.2cqi, 1.45rem); margin-bottom: 10px; }
+            .pin-btn { padding: 8px 6px; font-size: 0.8rem; }
 
-            /* Rekap Pecahan 3 kolom rapi */
-            .denom-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+            /* Rekap Pecahan 2 kolom di dalam panel kanan agar kartu cukup lebar & nominal besar */
+            .denom-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .denom-summary-card { padding: 12px 8px; }
-            .denom-summary-card .denom-amount { font-size: clamp(0.95rem, 2vw, 1.15rem); }
+            .denom-summary-card .denom-amount { font-size: clamp(0.9rem, 9.2cqi, 1.15rem); }
 
             /* Ringkasan Arus Kas & 5 Toko mengisi lebar layar dalam */
             .grand-store-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
-            .grand-store-summary div div { font-size: clamp(1.15rem, 2.4vw, 1.42rem); }
+            .grand-store-summary div div { font-size: clamp(1rem, 9.2cqi, 1.4rem); }
 
             .store-columns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-            .store-stat-item span { font-size: clamp(0.95rem, 2vw, 1.12rem); }
-            .store-stat-item.full-span span { font-size: clamp(1.12rem, 2.3vw, 1.28rem); }
 
-            /* Nominal tabel besar & jelas, tetap bisa digeser halus jika kolom banyak */
-            th, td { padding: 11px 12px; font-size: 0.88rem; }
-            td.nominal-center, td.text-masuk, td.text-keluar { font-size: 1.08rem !important; font-weight: 800 !important; }
+            /* Nominal tabel besar & jelas dengan scroll internal halus */
+            th, td { padding: 10px 10px; font-size: 0.86rem; }
+            td.nominal-center, td.text-masuk, td.text-keluar { font-size: 1.02rem; font-weight: 800; }
         }
 
         /* =========================================================
@@ -375,11 +414,11 @@
             .main-nav { display: flex; width: 100%; margin-bottom: 14px; }
             .main-nav-btn { flex: 1; padding: 9px 6px; font-size: 0.84rem; text-align: center; }
 
-            /* 1. TOTAL SALDO & KARTU BRANKAS (Pas di layar 344px) */
+            /* 1. TOTAL SALDO & KARTU BRANKAS */
             .grand-total-amount {
-                font-size: clamp(1.55rem, 6.4vw, 2rem) !important;
-                font-weight: 800 !important;
-                line-height: 1.2 !important;
+                font-size: clamp(1.45rem, 8.8cqi, 2rem);
+                font-weight: 800;
+                line-height: 1.2;
             }
             .total-card > div:last-child { width: 100%; display: flex; flex-direction: column; gap: 8px; }
             .total-card button { width: 100%; }
@@ -387,8 +426,8 @@
             .vault-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
             .vault-card { padding: 14px; }
             .vault-card .balance {
-                font-size: clamp(1.45rem, 5.8vw, 1.75rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(1.35rem, 8.8cqi, 1.75rem);
+                font-weight: 800;
                 margin-bottom: 10px;
             }
 
@@ -396,13 +435,13 @@
             .denom-input-table th:first-child, .denom-input-table td:first-child { width: 42%; font-size: 0.84rem; padding: 9px 6px; }
             .denom-input-table th:last-child, .denom-input-table td:last-child { width: 58%; padding: 8px 6px; }
             .denom-input-table input {
-                font-size: clamp(1.02rem, 4.2vw, 1.18rem) !important;
-                font-weight: 800 !important;
-                padding: 10px 6px !important;
+                font-size: clamp(1rem, 4.2vw, 1.18rem);
+                font-weight: 800;
+                padding: 10px 6px;
             }
             #grandAmountInput {
-                font-size: clamp(1.45rem, 5.8vw, 1.75rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(1.35rem, 5.8vw, 1.75rem);
+                font-weight: 800;
             }
 
             /* TAB HORIZONTAL RAPI */
@@ -413,37 +452,40 @@
 
             /* 3. REKAP FISIK PER PECAHAN (2 Kolom Presisi Tanpa Offside) */
             .denom-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-            .denom-summary-card { padding: 11px 6px; }
-            .denom-badge { font-size: 1.4rem; margin-bottom: 4px; }
+            .denom-summary-card { padding: 12px 6px; }
+            .denom-badge { font-size: 1.45rem; margin-bottom: 4px; }
             .denom-summary-card .denom-amount {
-                font-size: clamp(0.92rem, 3.8vw, 1.12rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(0.84rem, 9.2cqi, 1.15rem);
+                font-weight: 800;
             }
 
-            /* 4. REKAPITULASI ARUS KAS & RINGKASAN 5 TOKO (2x2 + 1 Tanpa Blank Spot) */
-            .grand-store-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
-            .grand-store-summary > div:last-child { grid-column: 1 / -1; }
+            /* 4. REKAPITULASI ARUS KAS & RINGKASAN 5 TOKO (1 Atas Penuh + 2x2 Rapi Tanpa Offside) */
+            .grand-store-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+            .grand-store-summary > div:first-child { grid-column: 1 / -1; background: #eef2ff; border-color: #c7d2fe; }
             .grand-store-summary span { font-size: 0.72rem; margin-bottom: 4px; }
             .grand-store-summary div div {
-                font-size: clamp(1.08rem, 4.3vw, 1.35rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(0.88rem, 9.2cqi, 1.45rem);
+                font-weight: 800;
+            }
+            .grand-store-summary > div:first-child div {
+                font-size: clamp(1.25rem, 8.8cqi, 1.65rem);
             }
 
-            #storeIncomeDetailBox, #opExpenseDetailBox { font-size: 0.94rem !important; line-height: 1.8 !important; }
-            #storeIncomeDetailBox b, #opExpenseDetailBox b { font-size: 1rem !important; font-weight: 800 !important; }
-            #storeIncomeDetailBox div, #opExpenseDetailBox div { font-size: 1.12rem !important; font-weight: 800 !important; }
+            #storeIncomeDetailBox, #opExpenseDetailBox { font-size: 0.94rem; line-height: 1.8; word-break: break-word; }
+            #storeIncomeDetailBox b, #opExpenseDetailBox b { font-size: 1rem; font-weight: 800; }
+            #storeIncomeDetailBox div, #opExpenseDetailBox div { font-size: 1.08rem; font-weight: 800; }
 
             .store-columns-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-            .store-column-card { padding: 14px 12px; }
+            .store-column-card { padding: 14px 10px; }
             .store-stats-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
             .store-stat-item { padding: 8px 4px; }
             .store-stat-item span {
-                font-size: clamp(0.92rem, 3.7vw, 1.08rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(0.84rem, 9.2cqi, 1.1rem);
+                font-weight: 800;
             }
             .store-stat-item.full-span span {
-                font-size: clamp(1.12rem, 4.5vw, 1.28rem) !important;
-                font-weight: 800 !important;
+                font-size: clamp(1.12rem, 8.8cqi, 1.35rem);
+                font-weight: 800;
             }
 
             /* GRAFIK & ANALITIK PENGELUARAN */
@@ -454,13 +496,13 @@
             .expense-chart-canvas-wrap { height: 240px; }
 
             /* 5. TABEL & NOMINAL (Scroll Internal Halus, Tanpa Memotong Layar) */
-            th, td { padding: 10px 10px; font-size: 0.84rem; white-space: nowrap; }
+            th, td { padding: 10px 9px; font-size: 0.84rem; white-space: nowrap; }
             td.nominal-center, td.text-masuk, td.text-keluar, td.nominal-center .text-masuk, td.nominal-center .text-keluar {
-                font-size: 1.05rem !important;
-                font-weight: 800 !important;
+                font-size: 1.02rem;
+                font-weight: 800;
             }
-            #storePickupHistoryTableBody td.nominal-center .text-masuk { font-size: 1.15rem !important; }
-            #storeRankingTableBody tr td:last-child { font-size: 1.12rem !important; }
+            #storePickupHistoryTableBody td.nominal-center .text-masuk { font-size: 1.12rem; }
+            #storeRankingTableBody tr td:last-child { font-size: 1.08rem; }
 
             /* 6. MODAL DI LAYAR LUAR SEMPIT */
             .modal { padding: 8px; }
@@ -1633,8 +1675,8 @@
             }
         });
 
-        activeDenoms.forEach(d => { gridHtml += `<div class="denom-summary-card"><div class="denom-badge">${d.emoji}</div><h5 style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 5px;">${d.label}</h5><div class="denom-amount" style="color: ${totals[d.key] < 0 ? 'var(--danger)' : 'var(--text-main)'};">${formatRp(totals[d.key])}</div></div>`; });
-        gridHtml += `<div class="denom-summary-card" style="border: 1px solid #fecaca; background: #fff5f5;"><div class="denom-badge">⚠️</div><h5 style="color: var(--danger); font-size: 0.82rem; margin-bottom: 5px;">Rusak Mix</h5><div class="denom-amount" style="color: var(--danger);">${formatRp(totalRusakMix)}</div></div></div>`;
+        activeDenoms.forEach(d => { gridHtml += `<div class="denom-summary-card"><div class="denom-badge">${d.emoji}</div><h5>${d.label}</h5><div class="denom-amount" style="color: ${totals[d.key] < 0 ? 'var(--danger)' : 'var(--text-main)'};">${formatRp(totals[d.key])}</div></div>`; });
+        gridHtml += `<div class="denom-summary-card" style="border: 1px solid #fecaca; background: #fff5f5;"><div class="denom-badge">⚠️</div><h5 style="color: var(--danger);">Rusak Mix</h5><div class="denom-amount" style="color: var(--danger);">${formatRp(totalRusakMix)}</div></div></div>`;
         container.innerHTML = gridHtml;
     }
 
@@ -2139,7 +2181,7 @@
                     <span class="badge badge-collector">👤 ${escapeHtml(rec.collectorName)}</span>
                 </td>
                 <td class="nominal-center">
-                    <div class="text-masuk" style="font-size: 1.08rem; text-align: center;">${formatRp(rec.physAmount)}</div>
+                    <div class="text-masuk" style="font-size: 1.05rem; text-align: center;">${formatRp(rec.physAmount)}</div>
                     ${parkSub}
                 </td>
                 <td style="text-align: center;">${actionCell}</td>
@@ -2222,7 +2264,7 @@
         rankingList.forEach((data, index) => {
             let rankNum = index + 1;
             let reportStatus = data.hasReport ? '' : 'color: #94a3b8; font-style: italic;';
-            tbody.innerHTML += `<tr style="${reportStatus}"><td style="text-align: center; font-weight: 800;">#${rankNum}</td><td><b>${data.storeName}</b> ${data.hasReport ? '' : '<br><small>(Belum Ada)</small>'}</td><td class="nominal-center" style="color: var(--primary); font-weight: 600;">${formatRp(data.compOmset)}</td><td class="nominal-center" style="color: var(--success); font-weight: 600;">${formatRp(data.parking)}</td><td class="nominal-center" style="font-weight: 800; font-size: 1.05rem;">${formatRp(data.totalDaily)}</td></tr>`;
+            tbody.innerHTML += `<tr style="${reportStatus}"><td style="text-align: center; font-weight: 800;">#${rankNum}</td><td><b>${data.storeName}</b> ${data.hasReport ? '' : '<br><small>(Belum Ada)</small>'}</td><td class="nominal-center" style="color: var(--primary); font-weight: 600;">${formatRp(data.compOmset)}</td><td class="nominal-center" style="color: var(--success); font-weight: 600;">${formatRp(data.parking)}</td><td class="nominal-center" style="font-weight: 800; font-size: 1.02rem;">${formatRp(data.totalDaily)}</td></tr>`;
         });
     }
 
@@ -2277,13 +2319,13 @@
             const cashierTag = i.cashierName ? ` • ${escapeHtml(i.cashierName)}` : '';
             const editedTag = i.lastEditedBy ? `<br><small style="color:#b45309; font-weight:600;">✏️ Diedit: ${escapeHtml(i.lastEditedBy)}</small>` : '';
             tbody.innerHTML += `<tr>
-                <td>
+                <td style="white-space:nowrap;">
                     <button class="btn-action-icon" title="Edit Tutup Buku" onclick="requestEditStore(${i.id})">✏️</button>
                     <button class="btn-action-icon" title="Hapus Tutup Buku" style="color:var(--danger);" onclick="requestDeleteStore(${i.id})">🗑️</button>
                 </td>
                 <td><b>${escapeHtml(normalizeStoreName(i.storePoint))}</b></td>
                 <td>
-                    <span style="color:var(--text-muted); font-size:0.85rem;">${escapeHtml(i.date)}</span><br>
+                    <span style="color:var(--text-muted); font-size:0.82rem;">${escapeHtml(i.date)}</span><br>
                     ${escapeHtml(i.time || '')}${cashierTag}
                     ${editedTag}
                 </td>
@@ -2292,7 +2334,7 @@
                 <td class="nominal-center" style="color: #065f46; font-weight: 700;">${formatRp(i.physicalCash||0)}</td>
                 <td class="nominal-center">${formatRp(i.qris||0)}</td>
                 <td class="nominal-center">${formatRp(i.debit||0)}</td>
-                <td class="nominal-center" style="white-space:normal; min-width:170px;">${expenseFormatted}</td>
+                <td class="nominal-center" style="white-space:normal; min-width:155px;">${expenseFormatted}</td>
                 <td>${statusBadge}</td>
             </tr>`;
         });
